@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habitación 1 — Interactive 3D Armario Puente Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f6f7f5;
+      --foreground: #181c1a;
+      --card: #ffffff;
+      --border: #d8ded9;
+      --primary: #2f5d4b;
+      --primary-foreground: #ffffff;
+      --muted-foreground: #5b6560;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #121514;
+        --foreground: #edf0ee;
+        --card: #1b201e;
+        --border: #2e3633;
+        --primary: #5ea387;
+        --primary-foreground: #0d1411;
+        --muted-foreground: #9ba6a0;
+      }
+    }
+    canvas { touch-action: none; cursor: grab; display: block; }
+    canvas:active { cursor: grabbing; }
+    canvas.hover-interactive { cursor: pointer; }
+    .seg-btn { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+    .seg-btn.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .hl-pill { transition: all 0.15s ease; }
+    .hl-pill.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+    .label-pin {
+      position: absolute;
+      top: 0; left: 0;
+      pointer-events: auto;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.80);
+      color: #f8fafc;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+    .label-pin:hover { background: rgba(37, 99, 235, 0.95); border-color: #93c5fd; }
+    .label-pin.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45), 0 4px 12px rgba(0,0,0,0.35);
+      z-index: 20;
+    }
+    .dim-pin {
+      position: absolute;
+      top: 0; left: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      font-size: 12px;
+      line-height: 1.1;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      transition: opacity 0.12s ease, transform 0.05s linear;
+    }
+    .dim-pin.near {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #fef3c7;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.42), 0 4px 12px rgba(0,0,0,0.35);
+      z-index: 25;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto p-3 sm:p-5 space-y-3">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[var(--border)]">
+      <div>
+        <div class="text-xs font-medium uppercase tracking-wider text-[var(--primary)]">
+          Interactive 3D WebGL Studio · Click Any Door/Drawer · Hold <kbd class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">M</kbd> to Measure
+        </div>
+        <h1 class="text-lg sm:text-xl font-semibold tracking-tight mt-0.5">
+          Habitación 1 — Custom <em>Armario Puente</em> (438 cm Wall)
+        </h1>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-xs text-[var(--muted-foreground)]">
+        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">WASD / Arrows: Walk</span>
+        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">Drag: Look / Orbit · Scroll: Zoom</span>
+        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">Click: Open Door · Hold M: Measure</span>
+      </div>
+    </div>
+
+    <!-- Controls Toolbar (6 Curated Palettes + Finalized Design Controls) -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+      <!-- Row 1: 6 Color & Wood Palette Swatch Cards -->
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-medium text-[var(--muted-foreground)]">Choose Color &amp; Wood Palette (6 Curated Options against your warm oak floor):</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden">
+              <button id="btn-door-closed" class="seg-btn px-2.5 py-1 font-medium" onclick="setAllDoors('closed')">Close All</button>
+              <button id="btn-door-swing" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setAllDoors('swing')">Open All</button>
+              <button id="btn-door-cutaway" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setAllDoors('cutaway')">No Doors</button>
+            </div>
+            <button id="btn-drawers" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllDrawers()">All Drawers</button>
+            <button id="btn-hatches" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllHatches()">Cable Hatches</button>
+            <button id="btn-roomdoors" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllRoomDoors()">Room Doors</button>
+          </div>
+        </div>
+        <div id="palette-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 text-xs"></div>
+      </div>
+
+      <!-- Row 2: Navigation + Camera Presets + Overlays (Measure [M], Labels, Ceiling) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-medium text-[var(--muted-foreground)] mr-0.5">Nav:</span>
+          <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden mr-1">
+            <button id="btn-nav-orbit" class="seg-btn px-2.5 py-1 font-medium" onclick="setNavMode('orbit')">Orbit</button>
+            <button id="btn-nav-walk" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setNavMode('walk')">Walk Inside (WASD)</button>
+          </div>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('front')">Front</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('leftSoffit')">Left Mirror</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('rightCorner')">Right &amp; ENHET</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('vanity')">Vanity</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('dollhouse')">Dollhouse</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition font-medium text-[var(--primary)]" onclick="goCam('hatchDetail')">SKOTAT Hatch Close-Up</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('bedView')">Bed</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-empty-room" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)] font-semibold" onclick="toggleEmptyRoom()">
+            Empty Room (Verify Dims)
+          </button>
+          <button id="btn-measure" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)] font-medium" onclick="toggleMeasureLock()">
+            Measure [Hold M]: OFF
+          </button>
+          <button id="btn-labels" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)] font-medium" onclick="toggleLabels()">
+            Labels: ON
+          </button>
+          <button id="btn-ceil" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)]" onclick="toggleCeiling()">
+            Ceiling: Visible
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 4: Interactive Highlight Bar -->
+      <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border)] text-xs">
+        <span class="font-medium text-[var(--muted-foreground)] mr-0.5">Highlight:</span>
+        <div id="highlight-bar" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+    </div>
+
+    <!-- 3D Viewport -->
+    <div class="relative rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)]">
+      <canvas id="glcanvas" class="w-full" style="height: 550px;"></canvas>
+      <!-- 3D Projected Clickable Labels Layer -->
+      <div id="labels-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+      <!-- 3D Projected Dimension Badges Layer (active when holding M or Measure ON) -->
+      <div id="dims-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+      <!-- Selected Part Inspector Overlay -->
+      <div id="highlight-card" class="hidden absolute top-3 right-3 max-w-xs sm:max-w-sm rounded-xl p-3 text-xs backdrop-blur-md border border-blue-500/50 bg-[var(--card)]/95 text-[var(--foreground)] shadow-lg space-y-1.5 z-30"></div>
+      <!-- Click Feedback Toast -->
+      <div id="action-toast" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-3 left-3 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 text-white border border-white/20 shadow-md z-30"></div>
+      <!-- Compact On-Screen Walk Pad (visible in Walk Mode for mouse/trackpad users too!) -->
+      <div id="walk-pad" class="hidden absolute bottom-3 right-3 p-2 rounded-xl backdrop-blur-md border border-[var(--border)] bg-[var(--card)]/90 shadow-md z-30 select-none">
+        <div class="grid grid-cols-3 gap-1 text-xs font-mono">
+          <div></div>
+          <button onpointerdown="holdKey('w',true)" onpointerup="holdKey('w',false)" onpointerleave="holdKey('w',false)" class="w-8 h-7 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-bold">↑</button>
+          <div></div>
+          <button onpointerdown="holdKey('a',true)" onpointerup="holdKey('a',false)" onpointerleave="holdKey('a',false)" class="w-8 h-7 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-bold">←</button>
+          <button onpointerdown="holdKey('s',true)" onpointerup="holdKey('s',false)" onpointerleave="holdKey('s',false)" class="w-8 h-7 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-bold">↓</button>
+          <button onpointerdown="holdKey('d',true)" onpointerup="holdKey('d',false)" onpointerleave="holdKey('d',false)" class="w-8 h-7 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-bold">→</button>
+        </div>
+        <div class="text-[11px] text-center text-[var(--muted-foreground)] mt-1">WASD · Drag to look</div>
+      </div>
+      <!-- Subtle Floating HUD -->
+      <div id="hud-badge" class="pointer-events-none absolute bottom-3 left-3 px-3 py-1.5 rounded-lg text-xs backdrop-blur-md border border-[var(--border)] bg-[var(--card)]/90 text-[var(--foreground)] shadow-sm">
+        Click any door or drawer to open individually · Hold M to measure nearby walls &amp; clearances
+      </div>
+      <div id="webgl-error" class="hidden p-6 text-center text-sm text-[var(--error)]">
+        WebGL is not available in this browser context.
+      </div>
+    </div>
+
+    <!-- Live Option Notes Strip -->
+    <div id="info-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ZERO-DEPENDENCY 3D MATH + MATRIX INVERSION (FOR RAYCASTING) + WEBGL
+    // =========================================================================
+    const M4 = {
+      ident() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); },
+      mul(a, b) {
+        const o = new Float32Array(16);
+        for (let c = 0; c < 4; c++) {
+          for (let r = 0; r < 4; r++) {
+            o[c*4+r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
+          }
+        }
+        return o;
+      },
+      invert(m) {
+        const inv = new Float32Array(16);
+        inv[0]  =  m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
+        inv[4]  = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
+        inv[8]  =  m[4]*m[9]*m[15]  - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
+        inv[12] = -m[4]*m[9]*m[14]  + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
+        inv[1]  = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
+        inv[5]  =  m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
+        inv[9]  = -m[0]*m[9]*m[15]  + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
+        inv[13] =  m[0]*m[9]*m[14]  - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
+        inv[2]  =  m[1]*m[6]*m[15]  - m[1]*m[7]*m[14]  - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7]  - m[13]*m[3]*m[6];
+        inv[6]  = -m[0]*m[6]*m[15]  + m[0]*m[7]*m[14]  + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7]  + m[12]*m[3]*m[6];
+        inv[10] =  m[0]*m[5]*m[15]  - m[0]*m[7]*m[13]  - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7]  - m[12]*m[3]*m[5];
+        inv[14] = -m[0]*m[5]*m[14]  + m[0]*m[6]*m[13]  + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6]  + m[12]*m[2]*m[5];
+        inv[3]  = -m[1]*m[6]*m[11]  + m[1]*m[7]*m[10]  + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7]   + m[9]*m[3]*m[6];
+        inv[7]  =  m[0]*m[6]*m[11]  - m[0]*m[7]*m[10]  - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7]   - m[8]*m[3]*m[6];
+        inv[11] = -m[0]*m[5]*m[11]  + m[0]*m[7]*m[9]   + m[4]*m[1]*m[11] - m[4]*m[3]*m[9]  - m[8]*m[1]*m[7]   + m[8]*m[3]*m[5];
+        inv[15] =  m[0]*m[5]*m[10]  - m[0]*m[6]*m[9]   - m[4]*m[1]*m[10] + m[4]*m[2]*m[9]  + m[8]*m[1]*m[6]   - m[8]*m[2]*m[5];
+        let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
+        if (!det) return M4.ident();
+        det = 1 / det;
+        for (let i = 0; i < 16; i++) inv[i] *= det;
+        return inv;
+      },
+      perspective(fovyRad, aspect, near, far) {
+        const f = 1 / Math.tan(fovyRad / 2);
+        const nf = 1 / (near - far);
+        return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+      },
+      lookAt(eye, target, up) {
+        let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
+        let zl = Math.hypot(zx, zy, zz) || 1; zx/=zl; zy/=zl; zz/=zl;
+        let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+        let xl = Math.hypot(xx, xy, xz) || 1; xx/=xl; xy/=xl; xz/=xl;
+        let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+        return new Float32Array([
+          xx, yx, zx, 0,  xy, yy, zy, 0,  xz, yz, zz, 0,
+          -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+          -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+          -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+        ]);
+      },
+      translate(x, y, z) { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]); },
+      scale(x, y, z) { return new Float32Array([x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1]); },
+      rotY(rad) { const c = Math.cos(rad), s = Math.sin(rad); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); },
+      rotX(rad) { const c = Math.cos(rad), s = Math.sin(rad); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); }
+    };
+
+    const canvas = document.getElementById('glcanvas');
+    const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+    if (!gl) {
+      document.getElementById('webgl-error').classList.remove('hidden');
+      canvas.style.display = 'none';
+    }
+
+    const VS = `
+      attribute vec3 aPos;
+      attribute vec3 aNorm;
+      attribute vec2 aUV;
+      uniform mat4 uProj;
+      uniform mat4 uView;
+      uniform mat4 uModel;
+      varying vec3 vWorldPos;
+      varying vec3 vNorm;
+      varying vec2 vUV;
+      void main() {
+        vec4 wp = uModel * vec4(aPos, 1.0);
+        vWorldPos = wp.xyz;
+        vNorm = normalize(mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * aNorm);
+        vUV = aUV;
+        gl_Position = uProj * uView * wp;
+      }
+    `;
+
+    const FS = `
+      precision mediump float;
+      varying vec3 vWorldPos;
+      varying vec3 vNorm;
+      varying vec2 vUV;
+      uniform vec4 uColor;
+      uniform float uTexMode; // 0 = solid, 1 = oak floor, 2 = oak wood, 3 = mirror
+      uniform sampler2D uTexFloor;
+      uniform sampler2D uTexOak;
+      uniform vec3 uLedPos;
+      uniform float uEmissive;
+
+      void main() {
+        if (uTexMode > 2.5) {
+          float diag = sin((vUV.x * 3.2 + vUV.y * 2.1) * 3.14159) * 0.5 + 0.5;
+          float sheen = smoothstep(0.62, 0.95, diag) * 0.14;
+          vec3 mir = mix(vec3(0.76, 0.81, 0.84), vec3(0.91, 0.94, 0.95), vUV.y * 0.7 + 0.15) + vec3(sheen);
+          vec2 edge = min(vUV, 1.0 - vUV);
+          float frame = smoothstep(0.0, 0.018, min(edge.x, edge.y));
+          mir *= mix(0.78, 1.0, frame);
+          gl_FragColor = vec4(mir, 1.0);
+          return;
+        }
+
+        vec3 base = uColor.rgb;
+        if (uTexMode > 0.5 && uTexMode < 1.5) {
+          vec3 tx = texture2D(uTexFloor, vWorldPos.xz * 0.45).rgb;
+          base = mix(base, tx, 0.85);
+        } else if (uTexMode > 1.5 && uTexMode < 2.5) {
+          vec2 uv = abs(vNorm.y) > 0.5 ? vWorldPos.xz : (abs(vNorm.x) > 0.5 ? vWorldPos.zy : vWorldPos.xy);
+          vec3 tx = texture2D(uTexOak, uv * 0.7).rgb;
+          float lum = dot(tx, vec3(0.299, 0.587, 0.114));
+          // Normalize wood grain around ~0.75 luminance so ANY wood species (ash, oak, walnut, smoked oak) keeps true hue + realistic grain!
+          base = base * clamp(0.76 + (lum - 0.62) * 1.15, 0.72, 1.16);
+        }
+
+        if (uEmissive > 0.5) {
+          gl_FragColor = vec4(base, uColor.a);
+          return;
+        }
+
+        vec3 N = normalize(vNorm);
+        vec3 L1 = normalize(vec3(0.75, 0.55, 0.35));
+        float d1 = max(dot(N, L1), 0.0);
+        vec3 L2 = normalize(vec3(-0.35, 0.85, 0.45));
+        float d2 = max(dot(N, L2), 0.0);
+        float hemi = 0.5 + 0.5 * N.y;
+
+        vec3 toLed = uLedPos - vWorldPos;
+        float dist = length(toLed);
+        float atten = 1.0 / (1.0 + 1.4 * dist + 1.8 * dist * dist);
+        float dLed = max(dot(N, normalize(toLed)), 0.0);
+        vec3 warmLed = vec3(1.0, 0.82, 0.52) * atten * (0.45 * dLed + 0.25);
+
+        float aoY = smoothstep(-0.05, 0.25, vWorldPos.y) * 0.14 + 0.86;
+        float aoZ = smoothstep(-0.02, 0.12, vWorldPos.z) * 0.08 + 0.92;
+        float ao = aoY * aoZ;
+
+        vec3 ambient = mix(vec3(0.42, 0.41, 0.40), vec3(0.56, 0.57, 0.59), hemi);
+        vec3 sun = vec3(0.48, 0.47, 0.44) * d1;
+        vec3 fill = vec3(0.20, 0.21, 0.23) * d2;
+
+        vec3 col = base * (ambient + sun + fill) * ao + base * warmLed;
+        vec2 edge = min(vUV, 1.0 - vUV);
+        float border = smoothstep(0.0, 0.014, min(edge.x, edge.y));
+        col *= mix(0.90, 1.0, border);
+
+        gl_FragColor = vec4(col, uColor.a);
+      }
+    `;
+
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const loc = {
+      aPos: gl.getAttribLocation(prog, 'aPos'),
+      aNorm: gl.getAttribLocation(prog, 'aNorm'),
+      aUV: gl.getAttribLocation(prog, 'aUV'),
+      uProj: gl.getUniformLocation(prog, 'uProj'),
+      uView: gl.getUniformLocation(prog, 'uView'),
+      uModel: gl.getUniformLocation(prog, 'uModel'),
+      uColor: gl.getUniformLocation(prog, 'uColor'),
+      uTexMode: gl.getUniformLocation(prog, 'uTexMode'),
+      uTexFloor: gl.getUniformLocation(prog, 'uTexFloor'),
+      uTexOak: gl.getUniformLocation(prog, 'uTexOak'),
+      uLedPos: gl.getUniformLocation(prog, 'uLedPos'),
+      uEmissive: gl.getUniformLocation(prog, 'uEmissive')
+    };
+
+    const cubeVerts = new Float32Array([
+      0,0,1, 0,0,1, 0,0,  1,0,1, 0,0,1, 1,0,  1,1,1, 0,0,1, 1,1,
+      0,0,1, 0,0,1, 0,0,  1,1,1, 0,0,1, 1,1,  0,1,1, 0,0,1, 0,1,
+      1,0,0, 0,0,-1, 0,0, 0,0,0, 0,0,-1, 1,0, 0,1,0, 0,0,-1, 1,1,
+      1,0,0, 0,0,-1, 0,0, 0,1,0, 0,0,-1, 1,1, 1,1,0, 0,0,-1, 0,1,
+      1,0,1, 1,0,0, 0,0,  1,0,0, 1,0,0, 1,0,  1,1,0, 1,0,0, 1,1,
+      1,0,1, 1,0,0, 0,0,  1,1,0, 1,0,0, 1,1,  1,1,1, 1,0,0, 0,1,
+      0,0,0, -1,0,0, 0,0, 0,0,1, -1,0,0, 1,0, 0,1,1, -1,0,0, 1,1,
+      0,0,0, -1,0,0, 0,0, 0,1,1, -1,0,0, 1,1, 0,1,0, -1,0,0, 0,1,
+      0,1,1, 0,1,0, 0,0,  1,1,1, 0,1,0, 1,0,  1,1,0, 0,1,0, 1,1,
+      0,1,1, 0,1,0, 0,0,  1,1,0, 0,1,0, 1,1,  0,1,0, 0,1,0, 0,1,
+      0,0,0, 0,-1,0, 0,0, 1,0,0, 0,-1,0, 1,0, 1,0,1, 0,-1,0, 1,1,
+      0,0,0, 0,-1,0, 0,0, 1,0,1, 0,-1,0, 1,1, 0,0,1, 0,-1,0, 0,1
+    ]);
+
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, cubeVerts, gl.STATIC_DRAW);
+    const stride = 8 * 4;
+    gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(loc.aNorm); gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, stride, 3 * 4);
+    gl.enableVertexAttribArray(loc.aUV); gl.vertexAttribPointer(loc.aUV, 2, gl.FLOAT, false, stride, 6 * 4);
+
+    function makeWoodTexture(baseRgb, grainRgb, planks) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseRgb;
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 220; i++) {
+        ctx.fillStyle = grainRgb;
+        ctx.globalAlpha = 0.04 + Math.random() * 0.08;
+        ctx.fillRect(0, Math.random() * 256, 256, 1 + Math.random() * 2.5);
+      }
+      ctx.globalAlpha = 1;
+      if (planks) {
+        const rows = 6, rh = 256 / rows;
+        for (let r = 0; r < rows; r++) {
+          ctx.fillStyle = r % 2 === 0 ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.03)';
+          ctx.fillRect(0, r * rh, 256, rh);
+          ctx.strokeStyle = 'rgba(70,45,25,0.22)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(0, r * rh); ctx.lineTo(256, r * rh); ctx.stroke();
+          const joint = ((r * 97 + 45) % 220) + 18;
+          ctx.beginPath(); ctx.moveTo(joint, r * rh); ctx.lineTo(joint, (r + 1) * rh); ctx.stroke();
+        }
+      }
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      return tex;
+    }
+
+    const texFloor = makeWoodTexture('#b68b60', '#6d4724', true);
+    const texOak   = makeWoodTexture('#d7be9d', '#9e7c55', false);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texFloor); gl.uniform1i(loc.uTexFloor, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texOak);   gl.uniform1i(loc.uTexOak, 1);
+
+    // =========================================================================
+    // 2. PALETTES, HEADBOARDS & INDIVIDUAL INTERACTIVE STATE
+    // =========================================================================
+    const PALETTES = {
+      sage: {
+        num: 1,
+        short: 'Putty-Sage + Oak',
+        sub: 'Natural Oak · Walnut pulls',
+        name: '1 · Putty-Sage + Natural Oak (Walnut pulls)',
+        swatches: ['#d6d8cc', '#d4b996', '#7a5236'],
+        doorPutty:  [0.83, 0.84, 0.79, 1],
+        doorEdge:   [0.76, 0.77, 0.72, 1],
+        wood:       [0.83, 0.72, 0.58, 1], // Warm Natural Oak
+        woodDark:   [0.58, 0.48, 0.36, 1],
+        handle:     [0.48, 0.32, 0.21, 1], // Solid Walnut
+        alcoveWall: [0.37, 0.47, 0.41, 1],
+        throwCol:   [0.45, 0.56, 0.48, 1],
+        hbLinen:    [0.86, 0.84, 0.79, 1]
+      },
+      cashmere: {
+        num: 2,
+        short: 'Cashmere + Honey Oak',
+        sub: 'Honey Oak · Oak pulls',
+        name: '2 · Cashmere Beige + Honey Oak (Instagram vibe)',
+        swatches: ['#dcd4c8', '#cfa677', '#a67f55'],
+        doorPutty:  [0.86, 0.83, 0.78, 1], // Warm Cashmere Greige
+        doorEdge:   [0.79, 0.76, 0.71, 1],
+        wood:       [0.81, 0.65, 0.47, 1], // Golden Honey Oak
+        woodDark:   [0.55, 0.42, 0.28, 1],
+        handle:     [0.65, 0.50, 0.34, 1], // Matching Oak
+        alcoveWall: [0.82, 0.78, 0.72, 1],
+        throwCol:   [0.68, 0.61, 0.53, 1],
+        hbLinen:    [0.88, 0.84, 0.78, 1]
+      },
+      white: {
+        num: 3,
+        short: 'Warm White + Ash',
+        sub: 'Pale Nordic Ash · Brass',
+        name: '3 · Warm White + Pale Nordic Ash (Brushed Brass)',
+        swatches: ['#f2f1ed', '#dfd3be', '#c7a357'],
+        doorPutty:  [0.95, 0.95, 0.93, 1], // Matte Warm White
+        doorEdge:   [0.88, 0.88, 0.86, 1],
+        wood:       [0.87, 0.82, 0.73, 1], // Pale Scandinavian Ash
+        woodDark:   [0.64, 0.59, 0.50, 1],
+        handle:     [0.78, 0.64, 0.34, 1], // Brushed Brass
+        alcoveWall: [0.85, 0.82, 0.77, 1],
+        throwCol:   [0.54, 0.60, 0.64, 1],
+        hbLinen:    [0.91, 0.89, 0.85, 1]
+      },
+      walnut: {
+        num: 4,
+        short: 'Warm Sand + Walnut',
+        sub: 'American Walnut · Bronze',
+        name: '4 · Warm Sand + Rich American Walnut (Boutique Hotel)',
+        swatches: ['#d8cab8', '#7a5136', '#5e4938'],
+        doorPutty:  [0.85, 0.79, 0.72, 1], // Matte Warm Sand
+        doorEdge:   [0.77, 0.71, 0.64, 1],
+        wood:       [0.48, 0.32, 0.21, 1], // Deep American Walnut
+        woodDark:   [0.27, 0.17, 0.11, 1],
+        handle:     [0.42, 0.33, 0.24, 1], // Brushed Bronze
+        alcoveWall: [0.76, 0.71, 0.65, 1],
+        throwCol:   [0.64, 0.44, 0.34, 1], // Warm Terracotta-Rust
+        hbLinen:    [0.87, 0.83, 0.78, 1]
+      },
+      eucalyptus: {
+        num: 5,
+        short: 'Eucalyptus + Bleached',
+        sub: 'Bleached Oak · Oak pulls',
+        name: '5 · Soft Eucalyptus + Bleached Oak (Calm Botanical)',
+        swatches: ['#c3cdc3', '#e2d7c5', '#b89f80'],
+        doorPutty:  [0.76, 0.80, 0.76, 1], // Matte Soft Eucalyptus Green
+        doorEdge:   [0.68, 0.73, 0.68, 1],
+        wood:       [0.89, 0.84, 0.76, 1], // Light Bleached Oak
+        woodDark:   [0.64, 0.59, 0.51, 1],
+        handle:     [0.72, 0.62, 0.49, 1], // Warm Oak / Champagne
+        alcoveWall: [0.64, 0.70, 0.64, 1],
+        throwCol:   [0.46, 0.53, 0.44, 1], // Olive Throw
+        hbLinen:    [0.90, 0.88, 0.84, 1]
+      },
+      smoked: {
+        num: 6,
+        short: 'Taupe + Smoked Oak',
+        sub: 'Smoked Oak · Matte Black',
+        name: '6 · Warm Taupe + Dark Smoked Oak (Architectural)',
+        swatches: ['#b9b1a7', '#5c4738', '#222426'],
+        doorPutty:  [0.73, 0.69, 0.65, 1], // Matte Warm Taupe-Greige
+        doorEdge:   [0.65, 0.61, 0.57, 1],
+        wood:       [0.37, 0.29, 0.23, 1], // Dark Smoked Oak
+        woodDark:   [0.20, 0.15, 0.12, 1],
+        handle:     [0.14, 0.15, 0.16, 1], // Matte Black
+        alcoveWall: [0.64, 0.60, 0.56, 1],
+        throwCol:   [0.38, 0.37, 0.36, 1], // Charcoal-Taupe Throw
+        hbLinen:    [0.85, 0.83, 0.80, 1]
+      }
+    };
+
+    const S = 0.01;
+    const state = {
+      option: 1,                 // Locked: Stacked layout
+      palette: 'sage',           // 6 live palettes: sage | cashmere | white | walnut | eucalyptus | smoked
+      headboard: 'none',         // No built-in headboard (clean accent wall, full ~62 cm foot walkway)
+      plugStyle: 'hatch',        // Locked: Flush Rear Flip-Up Cable Hatch
+      cutawayDoors: false,
+      m1aBifold: true,           // Locked: Hettich WingLine L right-folding bi-fold door
+      showCeiling: true,
+      showLabels: false,         // start clean without pins
+      emptyRoom: false,          // Wardrobe Design view by default (1 click on "Empty Room" to verify bare dims!)
+      measureKeyHeld: false,
+      measureLocked: false,
+      highlightId: null,
+      // Individual per-item open targets (0 or 1) and live animated floats!
+      openMap: { room_entry: 1, room_balcony: 0, m5_hatch: 0, m2_hatch: 0 },
+      animMap: { room_entry: 1, room_balcony: 0, m5_hatch: 0, m2_hatch: 0 },
+      // Mouse tracking for hover raycast + proximity dimensions
+      mouseX: -999,
+      mouseY: -999,
+      hoveredId: null,
+      // Orbit camera — starts on unobstructed bare-room overview showing walls, soffit, corner step & existing plugs!
+      navMode: 'orbit', // 'orbit' | 'walk'
+      yaw: 0.08,
+      pitch: 0.22,
+      dist: 4.85,
+      target: [2.28, 1.18, 0.72],
+      // First-person walker state (meters: standing at 168 cm eye height right inside open bedroom floor!)
+      walkPos: [1.75, 1.66, 1.85],
+      walkYaw: 0.15,   // 0 = looking toward -Z (headboard wall)
+      walkPitch: -0.06,
+      keys: {},
+      goalCam: null
+    };
+
+    function isMeasureActive() { return state.emptyRoom || state.measureKeyHeld || state.measureLocked; }
+    function getOpen(id) { return state.openMap[id] ? 1 : 0; }
+    function getAnim(id) { return state.animMap[id] || 0; }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('action-toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1900);
+    }
+
+    const CAM_PRESETS = {
+      front:       { yaw: 0.0,   pitch: 0.10, dist: 4.45, target: [2.25, 1.20, 0.50] },
+      rightCorner: { yaw: -0.58, pitch: 0.16, dist: 2.85, target: [4.15, 1.08, 0.58] },
+      leftSoffit:  { yaw: 1.08,  pitch: 0.12, dist: 2.75, target: [0.35, 1.15, 1.02] },
+      vanity:      { yaw: 2.66,  pitch: 0.06, dist: 2.55, target: [1.56, 1.25, 2.38] },
+      dollhouse:   { yaw: 0.25,  pitch: 0.92, dist: 5.80, target: [2.30, 0.60, 1.25] },
+      hatchDetail: { yaw: -0.34, pitch: 0.62, dist: 0.88, target: [4.08, 0.56, 0.16] },
+      bedView:     { yaw: -0.20, pitch: 0.06, dist: 2.35, target: [3.00, 1.10, 0.40] }
+    };
+
+    // Interactive click targets rebuilt cleanly each frame during render!
+    let hitBoxes = []; // { id, label, type, min:[x,y,z], max:[x,y,z] } in cm!
+    function regHit(id, label, type, x, y, z, w, h, d) {
+      hitBoxes.push({ id, label, type, min: [x, y, z], max: [x + w, y + h, z + d] });
+    }
+
+    // Master toolbar actions
+    function setNavMode(mode) {
+      state.navMode = mode;
+      state.goalCam = null;
+      if (mode === 'walk') {
+        state.showCeiling = true;
+        showToast('Walk Mode: WASD / Arrows to walk · Drag to look 360° · Q/E height · Hold M to measure');
+      } else {
+        showToast('Orbit Mode: Drag to orbit · Scroll to zoom · WASD to pan');
+      }
+      syncButtons();
+    }
+    function holdKey(k, down) { state.keys[k] = down; }
+    function goCam(name) {
+      if (state.navMode === 'walk') state.navMode = 'orbit';
+      state.goalCam = { ...CAM_PRESETS[name], target: [...CAM_PRESETS[name].target] };
+      if (name === 'dollhouse') { state.showCeiling = false; }
+      if (name === 'hatchDetail') { state.openMap.m5_hatch = 1; }
+      syncButtons();
+    }
+    function setPalette(p) { state.palette = p; syncButtons(); showToast(`Palette: ${PALETTES[p].name}`); }
+    function toggleCeiling() { state.showCeiling = !state.showCeiling; syncButtons(); }
+    function toggleLabels() { state.showLabels = !state.showLabels; syncButtons(); }
+    function toggleMeasureLock() { state.measureLocked = !state.measureLocked; syncButtons(); }
+    function toggleEmptyRoom() {
+      state.emptyRoom = !state.emptyRoom;
+      state.highlightId = null;
+      buildHighlightUI();
+      syncButtons();
+      updateInfoStrip();
+      showToast(state.emptyRoom
+        ? 'Empty Room Audit: All furniture hidden · Verify walls, soffit, corners & existing plugs!'
+        : 'Wardrobe Design Restored · Compare all 6 palettes!');
+    }
+    function toggleAllHatches() {
+      const anyOpen = state.openMap.m2_hatch || state.openMap.m5_hatch;
+      const val = anyOpen ? 0 : 1;
+      state.openMap.m2_hatch = val;
+      state.openMap.m5_hatch = val;
+      syncButtons();
+      showToast(val ? 'Flipped open both Oak Cable Hatches' : 'Closed both Oak Cable Hatches flush');
+    }
+
+    const ALL_DOOR_IDS = ['m1a_bifold', 'm1b_door', 'm2_upper', 'm5_upper', 'br_single'];
+    const ALL_DRAWER_IDS = ['m1b_d1', 'm1b_d2', 'm1b_d3', 'm2_d1', 'm2_d2', 'm2_d3', 'm5_d1', 'm5_d2', 'm5_d3', 'van_d1', 'van_d2'];
+
+    function setAllDoors(mode) {
+      if (mode === 'cutaway') {
+        state.cutawayDoors = true;
+      } else {
+        state.cutawayDoors = false;
+        const val = mode === 'swing' ? 1 : 0;
+        ALL_DOOR_IDS.forEach(id => { state.openMap[id] = val; });
+      }
+      syncButtons();
+    }
+    function toggleAllDrawers() {
+      const anyOpen = ALL_DRAWER_IDS.some(id => state.openMap[id]);
+      const val = anyOpen ? 0 : 1;
+      ALL_DRAWER_IDS.forEach(id => { state.openMap[id] = val; });
+      syncButtons();
+    }
+    function toggleAllRoomDoors() {
+      const anyOpen = state.openMap.room_entry || state.openMap.room_balcony;
+      const val = anyOpen ? 0 : 1;
+      state.openMap.room_entry = val;
+      state.openMap.room_balcony = val;
+      syncButtons();
+    }
+
+    function buildPaletteGrid() {
+      const grid = document.getElementById('palette-grid');
+      grid.innerHTML = Object.entries(PALETTES).map(([key, p]) => `
+        <button id="btn-pal-${key}" onclick="setPalette('${key}')"
+          class="text-left px-2.5 py-1.5 rounded-lg border transition flex flex-col gap-1 bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="font-semibold truncate">${p.num} · ${p.short}</span>
+            <span class="flex items-center gap-0.5 shrink-0">
+              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[0]}" title="Doors"></span>
+              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[1]}" title="Wood"></span>
+              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[2]}" title="Handles"></span>
+            </span>
+          </div>
+          <span class="text-[11px] text-[var(--muted-foreground)] truncate">${p.sub}</span>
+        </button>
+      `).join('');
+    }
+
+    function syncButtons() {
+      const anyDoorOpen = ALL_DOOR_IDS.some(id => state.openMap[id]);
+      document.getElementById('btn-door-closed').classList.toggle('active', !state.cutawayDoors && !anyDoorOpen);
+      document.getElementById('btn-door-swing').classList.toggle('active', !state.cutawayDoors && anyDoorOpen);
+      document.getElementById('btn-door-cutaway').classList.toggle('active', state.cutawayDoors);
+
+      document.getElementById('btn-drawers').classList.toggle('active', ALL_DRAWER_IDS.some(id => state.openMap[id]));
+      document.getElementById('btn-hatches').classList.toggle('active', !!(state.openMap.m2_hatch || state.openMap.m5_hatch));
+      document.getElementById('btn-roomdoors').classList.toggle('active', !!(state.openMap.room_entry || state.openMap.room_balcony));
+
+      Object.keys(PALETTES).forEach(key => {
+        const el = document.getElementById('btn-pal-' + key);
+        if (!el) return;
+        const active = state.palette === key;
+        el.style.borderColor = active ? 'var(--primary)' : '';
+        el.style.boxShadow = active ? '0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent)' : '';
+      });
+
+      const meas = isMeasureActive();
+      document.getElementById('btn-empty-room').classList.toggle('active', state.emptyRoom);
+      document.getElementById('btn-empty-room').textContent = state.emptyRoom ? 'Empty Room: ON (Click for Wardrobe)' : 'Empty Room (Verify Dims)';
+      document.getElementById('btn-measure').classList.toggle('active', meas);
+      document.getElementById('btn-measure').textContent = meas ? 'Measure [M]: ON' : 'Measure [Hold M]: OFF';
+      document.getElementById('btn-labels').classList.toggle('active', state.showLabels);
+      document.getElementById('btn-labels').textContent = state.showLabels ? 'Labels: ON' : 'Labels: OFF';
+      document.getElementById('btn-ceil').classList.toggle('active', !state.showCeiling);
+      document.getElementById('btn-ceil').textContent = state.showCeiling ? 'Ceiling: Visible' : 'Ceiling: Cutaway';
+      document.getElementById('btn-nav-orbit').classList.toggle('active', state.navMode === 'orbit');
+      document.getElementById('btn-nav-walk').classList.toggle('active', state.navMode === 'walk');
+      document.getElementById('walk-pad').classList.toggle('hidden', state.navMode !== 'walk');
+      document.getElementById('hud-badge').textContent = state.emptyRoom
+        ? 'Empty Room Verification · Zero furniture · Hover near any wall/plug to highlight exact cm · Click "Empty Room" to restore Wardrobe'
+        : state.navMode === 'walk'
+          ? 'Walk Mode (168 cm eye height) · WASD/Arrows to walk · Drag to look 360° · Hold M near any wall to measure'
+          : 'Final Stacked Design · Click any door, drawer, or cable hatch · Hold M to measure';
+    }
+
+    // =========================================================================
+    // 3. HIGHLIGHT ZONES & PROXIMITY 3D DIMENSIONS CATALOG
+    // =========================================================================
+    function getHighlightZones() {
+      const opt = state.option;
+      const isOpt2 = (opt === 2);
+      const upperD = (opt === 3) ? 38 : 50;
+
+      const commonRoomZones = [
+        {
+          id: 'AC', tag: 'AC Vent', title: 'AC Duct Soffit & Vent Grille',
+          dims: '114 cm soffit · H=235 · Vent at 76 cm',
+          box: [110, 235, 74, 8, 14.5, 48], labelPos: [115, 242, 98],
+          cam: { yaw: 0.65, pitch: -0.02, dist: 2.55, target: [1.05, 2.05, 0.78] },
+          desc: 'The 14.5 cm dropped ceiling ends at x = 114 cm (H = 235 cm). Keeping M1a ≤ 60 cm deep leaves 16 cm of clear airflow before the AC vent at 76 cm.',
+          upgrade: 'No changes needed—alignment at x = 114 cm makes the ceiling step look completely intentional.'
+        },
+        {
+          id: 'MIRROR', tag: 'Mirror', title: 'Left Wall Full-Length Mirror',
+          dims: '45 × 180 × 2 cm (z = 63.5 → 108.5 cm)',
+          box: [0, 22, 63.5, 4, 180, 45], labelPos: [6, 145, 86],
+          cam: { yaw: 1.08, pitch: 0.12, dist: 2.75, target: [0.35, 1.15, 1.02] },
+          desc: 'Fits cleanly between M1a (z=60) and the open bedroom door (z≈115) with a small floor doorstop. Faces the balcony window for natural front lighting!',
+          upgrade: 'Zero door clash because M1a uses the right-folding Hettich WingLine L bi-fold door.'
+        },
+        {
+          id: 'ENHET', tag: 'ENHET', title: 'IKEA ENHET Laundry Cart (80 L)',
+          dims: '28 × 55 × 79 cm (z = 86 → 141 cm)',
+          box: [430.5, 0, 86, 28, 79, 55], labelPos: [444, 86, 113],
+          cam: { yaw: -0.58, pitch: 0.18, dist: 2.75, target: [4.18, 0.85, 0.85] },
+          desc: 'Parked along the fixed balcony glass pane: leaves 36 cm clear in front of M5 drawers, ~19 cm clear of the inward balcony door, and 55 cm bedside walkway.',
+          upgrade: 'Rolls straight out to the lavandería on its 4 castors on laundry day.'
+        },
+        {
+          id: 'VANITY', tag: 'Vanity', title: "Wife's Vanity Desk + Corner Tower & Router",
+          dims: '84 × 38 × 76 cm Desk · 32 × 22 × 249.5 cm Corner Tower',
+          box: [114, 0, 224, 86, 249.5, 38], labelPos: [156, 162, 240],
+          cam: { yaw: 2.66, pitch: 0.06, dist: 2.55, target: [1.56, 1.25, 2.38] },
+          desc: 'Floor-to-ceiling wood corner tower with warm under-shelf LEDs, router resting cleanly on the top shelf (y=212 cm), two extended cantilevered shelves, floating desk with 2 clickable side-by-side drawers + open knee space, and tabletop earring mirror.',
+          upgrade: 'Matches your active wood palette automatically across all 6 color & wood options!'
+        }
+      ];
+
+      if (isOpt2) {
+        return [
+          {
+            id: 'M1', tag: 'M1', title: 'M1 · 70/30 Hanging Bay (Under Soffit)',
+            dims: '112 × 236 × 60 cm (x = 2 → 114 cm)',
+            box: [2, 0, 0, 112, 236, 60], labelPos: [58, 130, 62],
+            cam: { yaw: 0.42, pitch: 0.10, dist: 3.10, target: [0.80, 1.25, 0.50] },
+            desc: '74 cm double-level hanging + 32 cm tall dresses with 2 bottom drawers inside one 112 cm bay under the 236 cm soffit.',
+            upgrade: 'Add moisture-resistant (hidrófugo) back panel against the shared bathroom wall + automatic interior LED strip.'
+          },
+          {
+            id: 'M2', tag: 'M2', title: 'M2 · Side A Personal Tower',
+            dims: '48 × 249.5 × 60 cm (x = 114 → 162 cm)',
+            box: [114, 0, 0, 48, 249.5, 60], labelPos: [138, 130, 62],
+            cam: { yaw: 0.25, pitch: 0.10, dist: 3.15, target: [1.45, 1.25, 0.45] },
+            desc: '3 external bottom drawers (underwear/socks) + 4 shelves behind middle door + upper altillo aligned with the bridge.',
+            upgrade: 'Upgrade bottom 2 shelves to pull-out oak trays so back stacks stay reachable in 60 cm depth.'
+          },
+          {
+            id: 'BRIDGE', tag: 'Bridge', title: '4-Door Overbed Bridge (Pladur-Safe)',
+            dims: '226 × 57.5 × 38 cm (y = 192 → 249.5 cm)',
+            box: [162, 192, 0, 226, 57.5, 38], labelPos: [275, 220, 40],
+            cam: { yaw: 0.0, pitch: 0.05, dist: 3.65, target: [2.75, 1.75, 0.40] },
+            desc: '4 equal 56.5 cm shallow bays supported by M2 & M6 gables via concealed steel beam—0 kg vertical load on pladur.',
+            upgrade: 'Click any individual bridge door to test opening it!'
+          },
+          {
+            id: 'M4', tag: 'Bed', title: 'M4 · Bed Alcove & Open Niches (M3 / M5)',
+            dims: '160 cm bed + 2 × 33 cm niches (H = 192 cm)',
+            box: [162, 0, 0, 226, 192, 198], labelPos: [275, 118, 25],
+            cam: { yaw: 0.0, pitch: 0.14, dist: 3.55, target: [2.75, 0.98, 0.80] },
+            desc: '150×190 bed flush to wall (~62 cm foot walkway) flanked by 33 cm open niches with 2 drawers + 2 floating shelves.',
+            upgrade: 'Try the Headboard switcher above (Slim Linen 4 cm or Fluted Oak 2 cm)!'
+          },
+          {
+            id: 'M6', tag: 'M6', title: 'M6 · Side B Personal Tower (53 cm Flush)',
+            dims: '48 × 249.5 × 53 cm (x = 388 → 436 cm)',
+            box: [388, 0, 0, 48, 249.5, 53], labelPos: [412, 130, 55],
+            cam: { yaw: -0.45, pitch: 0.12, dist: 3.05, target: [4.05, 1.20, 0.55] },
+            desc: 'Exact mirror of M2 sized 53 cm deep to sit flush inside the right corner return before the 21.1 cm outward step.',
+            upgrade: 'Add 6 mm oak grid dividers inside the 3 underwear/sock drawers.'
+          },
+          ...commonRoomZones
+        ];
+      }
+
+      return [
+        {
+          id: 'M1a', tag: 'M1a', title: 'M1a · Double-Level Hanging (WingLine L + Lift Rail)',
+          dims: '112 × 236 × 60 cm (x = 2 → 114 cm)',
+          box: [2, 0, 0, 112, 236, 60], labelPos: [58, 130, 62],
+          cam: { yaw: 0.48, pitch: 0.12, dist: 3.15, target: [0.82, 1.25, 0.65] },
+          desc: '~216 cm of 2-level hanging tucked under the 236 cm soffit with right-folding Hettich WingLine L door, automatic interior LED strip, and a pull-down upper rail (barra abatible)!',
+          upgrade: 'Included! Open M1a in 3D, then click the upper hanging rail wand to pull the shirt bar smoothly down to chest height.'
+        },
+        {
+          id: 'M1b', tag: 'M1b', title: 'M1b · Tall Dresses + 3 Bottom Drawers',
+          dims: '52 × 249.5 × 60 cm (x = 114 → 166 cm)',
+          box: [114, 0, 0, 52, 249.5, 60], labelPos: [140, 130, 62],
+          cam: { yaw: 0.25, pitch: 0.10, dist: 3.15, target: [1.45, 1.25, 0.55] },
+          desc: '3 external drawers (3 × 15.5 cm, 8→54.5 cm) aligned with M2/M5 + ~143 cm tall dress hanging with automatic interior LED + top baskets. Hinged RIGHT to clear the soffit.',
+          upgrade: 'Included! Automatic vertical LED illuminates dresses when M1b opens.'
+        },
+        {
+          id: 'M2', tag: 'M2', title: 'M2 · Side A Stacked Column (Flip-Up Hatch + Shelves)',
+          dims: '55 × 249.5 × 50 cm (x = 166 → 221 cm)',
+          box: [166, 0, 0, 55, 249.5, 50], labelPos: [193.5, 130, 52],
+          cam: { yaw: 0.12, pitch: 0.12, dist: 2.95, target: [2.05, 1.15, 0.55] },
+          desc: '3 oak-divided drawers + uninterrupted warm oak cubby (zero wall switches!) with Flip-Up Cable Hatch + IKEA BILRESA remote + 4 adjustable warm-oak shelves above (no pull-out trays).',
+          upgrade: 'Click the rear oak hatch to flip it open, or click the upper door to inspect the clean adjustable shelves.'
+        },
+        {
+          id: 'BRIDGE', tag: 'Bridge', title: 'Single-Door Open Bridge (AVENTOS HK top)',
+          dims: '160 × 60 × 38 cm (y = 189.5 → 249.5 cm)',
+          box: [221, 189.5, 0, 160, 60, 38], labelPos: [301, 222, 40],
+          cam: { yaw: 0.0, pitch: 0.04, dist: 3.45, target: [3.01, 1.85, 0.45] },
+          desc: 'One monolithic 160 × 60 cm Blum AVENTOS HK top lift-up door (75° ceiling angle stop) opening a 100% open 155 × 54 cm box—zero horizontal or vertical dividers! Concealed 30×40 mm steel tube in bottom deck keeps 0 kg on pladur.',
+          upgrade: 'Click the monolithic 160 × 60 cm bridge front directly in 3D to lift it open!'
+        },
+        {
+          id: 'BOOKSHELF', tag: 'Bookshelf', title: 'Recessed Under-Bridge Oak Bookshelf',
+          dims: '160 × 28 × 20 cm (y = 161.5 → 189.5 cm · 26 cm clear)',
+          box: [221, 161.5, 0, 160, 28, 20], labelPos: [301, 175, 22],
+          cam: { yaw: 0.0, pitch: 0.02, dist: 3.10, target: [3.01, 1.68, 0.40] },
+          desc: 'Shallow 20 cm deep open warm-oak bookshelf recessed 18 cm behind the bridge face—sits cleanly behind your pillows with zero head bumps. Divided by 2 slender oak bookends bolted into M2/M5 gables, with warm 2700K LED tucked underneath.',
+          upgrade: 'Fits tall hardcovers (~26 cm clear) while keeping the 38 cm main bridge at 189.5 cm (well above 183 cm standing height).'
+        },
+        {
+          id: 'M4', tag: 'Bed', title: 'M4 · Open Bed Alcove (150 × 190 cm Bed)',
+          dims: '160 cm wide · 161.5 cm to shelf / 189.5 cm to bridge',
+          box: [221, 0, 0, 160, 161.5, 198], labelPos: [301, 112, 22],
+          cam: { yaw: -0.05, pitch: 0.14, dist: 3.45, target: [3.01, 0.95, 0.85] },
+          desc: '150×190 bed sits flush against your existing room wall (no headboard, no custom paint!) bathed in warm 2700K LED glow from beneath the oak bookshelf—preserving a full ~62 cm foot walkway.',
+          upgrade: 'Switch across all 6 palettes at the top to see how each wardrobe door & wood combo looks against your existing walls and oak floor.'
+        },
+        {
+          id: 'M5', tag: 'M5', title: 'M5 · Side B Stacked Column (Flip-Up Hatch + Shelves)',
+          dims: '55 × 249.5 × 50 cm (x = 381 → 436 cm)',
+          box: [381, 0, 0, 55, 249.5, 50], labelPos: [408.5, 130, 52],
+          cam: { yaw: -0.52, pitch: 0.14, dist: 2.85, target: [4.08, 1.15, 0.60] },
+          desc: 'Exact mirror of M2 sitting inside the 53 cm right return wall: 3 oak-divided drawers, uninterrupted warm oak cubby (zero wall switches!) with Flip-Up Cable Hatch + BILRESA remote, and 4 clean adjustable oak shelves above.',
+          upgrade: 'Click "SKOTAT Hatch Close-Up" or click the rear oak hatch directly to inspect the hidden Schuko outlets inside.'
+        },
+        ...commonRoomZones
+      ];
+    }
+
+    // Live 3D Proximity Dimension Segments (switches automatically to Full Bare-Room Audit in Empty Room mode!)
+    function getDimensions() {
+      if (state.emptyRoom) {
+        return [
+          { id: 'r_wall',    p1: [0, 247, 2],      p2: [438, 247, 2],     text: '438 cm headboard wall' },
+          { id: 'r_opp',     p1: [113.9, 12, 260], p2: [459.1, 12, 260],  text: '345.2 cm opposite wall' },
+          { id: 'r_left',    p1: [2, 12, 0],       p2: [2, 12, 196.3],    text: '196.3 cm left wall' },
+          { id: 'r_entry',   p1: [0, 12, 195],     p2: [113.9, 12, 195],  text: '113.9 cm entry wall' },
+          { id: 'r_jog',     p1: [115, 12, 196.3], p2: [115, 12, 262],    text: '65.7 cm jog' },
+          { id: 'r_depth',   p1: [280, 3, 0],      p2: [280, 3, 262],     text: '262 cm room depth' },
+          { id: 'r_ceil',    p1: [260, 0, 2],      p2: [260, 249.5, 2],   text: '249.5 cm ceiling H' },
+          { id: 'r_sofH',    p1: [55, 0, 2],       p2: [55, 235, 2],      text: '235 cm soffit H' },
+          { id: 'r_sofW',    p1: [0, 235, 2],      p2: [114, 235, 2],     text: '114 cm soffit W' },
+          { id: 'r_ac76',    p1: [114, 237, 0],    p2: [114, 237, 76],    text: '76 cm to AC vent' },
+          { id: 'r_ret53',   p1: [437, 12, 0],     p2: [437, 12, 53],     text: '53 cm right return' },
+          { id: 'r_step21',  p1: [438, 12, 53],    p2: [459.1, 12, 53],   text: '21.1 cm outward step' },
+          { id: 'r_balc',    p1: [457, 12, 53],    p2: [457, 12, 262],    text: '209 cm balcony wall' },
+          { id: 'r_plugL',   p1: [0, 70, 3],       p2: [148, 70, 3],      text: '148 cm left plug (22.5W · H=70)' },
+          { id: 'r_plugR',   p1: [410, 70, 3],     p2: [438, 70, 3],      text: '28 cm right plug (22.5W · H=70)' },
+          { id: 'r_tv170',   p1: [286, 0, 259],    p2: [286, 170, 259],   text: '170 cm TV outlets' }
+        ];
+      }
+      const isOpt2 = state.option === 2;
+      return [
+        { id: 'd_wall',   p1: [0, 248, 3],     p2: [438, 248, 3],   text: '438 cm wall' },
+        { id: 'd_soffit', p1: [0, 235, 62],    p2: [114, 235, 62],  text: '114 cm soffit (H=235)' },
+        { id: 'd_ceil',   p1: [118, 0, 62],    p2: [118, 249.5, 62],text: '249.5 cm H' },
+        { id: 'd_ac',     p1: [114, 237, 60],  p2: [114, 237, 76],  text: '16 cm AC clear' },
+        { id: 'd_mir',    p1: [3, 18, 60],     p2: [3, 18, 114],    text: '54 cm mirror bay' },
+        { id: 'd_ret53',  p1: [438, 5, 0],     p2: [438, 5, 53],    text: '53 cm return' },
+        { id: 'd_step21', p1: [438, 15, 53],   p2: [459.1, 15, 53], text: '21.1 cm step' },
+        { id: 'd_enhetD', p1: [432, 30, 50],   p2: [432, 30, 86],   text: '36 cm drawer gap' },
+        { id: 'd_enhetB', p1: [446, 30, 141],  p2: [446, 30, 160],  text: '19 cm to door' },
+        { id: 'd_aisleR', p1: [376, 8, 112],   p2: [430.5, 8, 112], text: '55 cm aisle' },
+        { id: 'd_walk',   p1: [301, 4, 198],   p2: [301, 4, 262],   text: '62 cm walkway' },
+        { id: 'd_vanClr', p1: [156, 8, 60],    p2: [156, 8, 226],   text: '166 cm open floor' },
+        { id: 'd_vanW',   p1: [116, 86, 226],  p2: [196, 86, 226],  text: '84×38 cm vanity' },
+        { id: 'd_bridge', p1: [221, 189.5, 40], p2: [381, 189.5, 40], text: '160 × 60 cm Single Door' },
+        { id: 'd_shelf',  p1: [221, 161.5, 22], p2: [381, 161.5, 22], text: '161.5 cm bookshelf (20 cm D)' },
+        { id: 'd_m1a',    p1: [2, 6, 62],      p2: [114, 6, 62],    text: '112 cm M1a' }
+      ];
+    }
+
+    function selectHighlight(id, moveCam = true) {
+      if (state.highlightId === id) {
+        state.highlightId = null;
+      } else {
+        state.highlightId = id;
+        const z = getHighlightZones().find(x => x.id === id);
+        if (z && moveCam && z.cam) {
+          if (state.navMode === 'walk') { state.navMode = 'orbit'; syncButtons(); }
+          state.goalCam = { ...z.cam, target: [...z.cam.target] };
+        }
+      }
+      renderHighlightState();
+    }
+
+    function buildHighlightUI() {
+      const zones = getHighlightZones();
+      const bar = document.getElementById('highlight-bar');
+      bar.innerHTML = `<button class="hl-pill px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] font-medium ${!state.highlightId ? 'active' : ''}" onclick="selectHighlight(null, false)">All</button>` +
+        zones.map(z => `<button data-hl="${z.id}" class="hl-pill px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] font-medium" onclick="selectHighlight('${z.id}', true)">${z.tag}</button>`).join('');
+
+      document.getElementById('labels-layer').innerHTML = zones.map(z =>
+        `<button id="pin-${z.id}" class="label-pin" onclick="selectHighlight('${z.id}', true)">${z.tag}</button>`
+      ).join('');
+
+      // Pre-build dimension badges layer
+      const dims = getDimensions();
+      document.getElementById('dims-layer').innerHTML = dims.map(d =>
+        `<div id="dim-${d.id}" class="dim-pin">${d.text}</div>`
+      ).join('');
+
+      renderHighlightState();
+    }
+
+    function renderHighlightState() {
+      const zones = getHighlightZones();
+      document.querySelectorAll('#highlight-bar .hl-pill').forEach(btn => {
+        const bid = btn.getAttribute('data-hl');
+        btn.classList.toggle('active', bid ? bid === state.highlightId : !state.highlightId);
+      });
+      zones.forEach(z => {
+        const pin = document.getElementById('pin-' + z.id);
+        if (pin) pin.classList.toggle('active', z.id === state.highlightId);
+      });
+
+      const card = document.getElementById('highlight-card');
+      const active = zones.find(z => z.id === state.highlightId);
+      if (!active) {
+        card.classList.add('hidden');
+      } else {
+        card.classList.remove('hidden');
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded bg-blue-600 text-white font-semibold">${active.tag}</span>
+              <div class="font-semibold text-sm mt-1">${active.title}</div>
+              <div class="font-mono text-[var(--muted-foreground)] mt-0.5">${active.dims}</div>
+            </div>
+            <button onclick="selectHighlight(null, false)" class="px-1.5 py-0.5 rounded hover:bg-[var(--background)] text-[var(--muted-foreground)] font-bold">✕</button>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${active.desc}</p>
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2 leading-relaxed">
+            <span class="font-semibold text-[var(--primary)]">Upgrade idea:</span> ${active.upgrade}
+          </div>
+        `;
+      }
+    }
+
+    function updateInfoStrip() {
+      const cards = state.emptyRoom ? [
+        ['Walls & Ceiling (Bare Room)', 'Headboard 438 cm · Opposite 345.2 cm · Left 196.3 cm · Entry 113.9 cm · Jog 65.7 cm · Depth 262 cm · Ceiling 249.5 cm / Soffit 235 cm (114 cm W, AC vent at 76 cm).'],
+        ['Right Corner & Baseboard', '53 cm right return → 21.1 cm outward step → 209 cm balcony wall (fixed pane near headboard, inward door near opposite wall) + continuous 1 × 8 cm white baseboards.'],
+        ['Existing Electrical Boxes', 'Left 3-gang: 148 cm from left (22.5 W, H=70) · Right 3-gang: 28 cm from right (22.5 W, H=70) + lower RJ45 · Entry switch + caja de registro on jog wall · TV outlets on opposite wall (H=170).']
+      ] : [
+        ['Single-Door Open Bridge + Bookshelf', '160 × 60 cm monolithic bridge (1 Blum AVENTOS HK top lift door, zero internal dividers, concealed steel deck) over a recessed 20 cm deep oak bookshelf (y = 161.5–189.5 cm).'],
+        ['Clean M2 & M5 + Flip-Up Hatches', '3 oak-divided drawers + switch-free open oak cubbies with rear flip-up cable hatches + 4 clean adjustable oak shelves in upper cabinets (no interior pull-out trays).'],
+        ['Interactive 3D Controls', 'Click the Bridge to lift it open, switch all 6 Palettes above, toggle Empty Room to check walls, Walk Inside (WASD), or Hold M to measure!']
+      ];
+      document.getElementById('info-strip').innerHTML = cards.map(c => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="font-semibold text-[var(--foreground)]">${c[0]}</div>
+          <div class="text-[var(--muted-foreground)] mt-1 leading-relaxed">${c[1]}</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 4. DRAW HELPERS & INTERACTIVE DOORS / DRAWERS
+    // =========================================================================
+    const BASE_COL = {
+      wall:       [0.95, 0.93, 0.90, 1],
+      ceiling:    [0.98, 0.98, 0.97, 1],
+      floor:      [0.75, 0.58, 0.42, 1], // fixed to your real apartment warm medium-oak floor!
+      get oak() { return P().wood; },    // dynamically switches wood species across all 6 palettes!
+      linen:      [0.95, 0.94, 0.90, 1],
+      chrome:     [0.72, 0.74, 0.77, 1],
+      vent:       [0.92, 0.93, 0.94, 1],
+      ventSlat:   [0.52, 0.55, 0.58, 1],
+      whiteDoor:  [0.96, 0.96, 0.95, 1],
+      glass:      [0.74, 0.87, 0.96, 0.32],
+      frameWhite: [0.95, 0.96, 0.97, 1],
+      led:        [1.00, 0.91, 0.70, 1],
+      boxCream:   [0.89, 0.86, 0.80, 1],
+      basket:     [0.76, 0.64, 0.48, 1],
+      shirt1:     [0.55, 0.66, 0.76, 1],
+      shirt2:     [0.88, 0.87, 0.84, 1],
+      jacket:     [0.32, 0.36, 0.42, 1],
+      pants:      [0.45, 0.44, 0.41, 1],
+      dress1:     [0.62, 0.44, 0.49, 1],
+      dress2:     [0.44, 0.52, 0.45, 1],
+      dress3:     [0.78, 0.70, 0.62, 1],
+      outlet:     [0.97, 0.97, 0.97, 1]
+    };
+
+    function P() { return PALETTES[state.palette]; }
+
+    function drawBox(x, y, z, w, h, d, color, texMode = 0, emissive = 0, modelOverride = null) {
+      const m = modelOverride || M4.mul(M4.translate(x*S, y*S, z*S), M4.scale(w*S, h*S, d*S));
+      gl.uniformMatrix4fv(loc.uModel, false, m);
+      gl.uniform4fv(loc.uColor, color);
+      gl.uniform1f(loc.uTexMode, texMode);
+      gl.uniform1f(loc.uEmissive, emissive);
+      gl.drawArrays(gl.TRIANGLES, 0, 36);
+    }
+
+    // Subtle hover brightness tint on clickable doors/drawers!
+    function hoverTint(col, id) {
+      if (state.hoveredId !== id) return col;
+      return [Math.min(1, col[0] + 0.08), Math.min(1, col[1] + 0.08), Math.min(1, col[2] + 0.11), col[3]];
+    }
+
+    function drawHingedDoor(id, label, x, y, zFront, w, h, thick, hingeSide, angleDeg, handlePos) {
+      if (state.cutawayDoors) return;
+      const a = getAnim(id);
+      const rad = (angleDeg * a) * Math.PI / 180;
+      const gap = 0.25, dw = w - gap * 2, dh = h - gap * 2;
+      const doorTransform = (lx, ly, lz, lw, lh, ld) => {
+        if (hingeSide === 'left') {
+          const piv = M4.translate((x + gap)*S, (y + gap)*S, zFront*S);
+          return M4.mul(M4.mul(M4.mul(piv, M4.rotY(-rad)), M4.translate(lx*S, ly*S, lz*S)), M4.scale(lw*S, lh*S, ld*S));
+        } else {
+          const piv = M4.translate((x + w - gap)*S, (y + gap)*S, zFront*S);
+          return M4.mul(M4.mul(M4.mul(piv, M4.rotY(rad)), M4.translate((-dw + lx)*S, ly*S, lz*S)), M4.scale(lw*S, lh*S, ld*S));
+        }
+      };
+      drawBox(0,0,0,0,0,0, hoverTint(P().doorPutty, id), 0, 0, doorTransform(0, 0, 0, dw, dh, thick));
+      if (handlePos) {
+        const hx = handlePos === 'right' ? (dw - 4.5) : 2.5;
+        const hy = Math.min(dh * 0.48, 102);
+        drawBox(0,0,0,0,0,0, P().handle, 0, 0, doorTransform(hx, hy, thick, 2, 18, 2.2));
+      }
+      // Register clickable bounding box (adjusts cleanly when swung open so you can click it shut again!)
+      if (a < 0.35) {
+        regHit(id, label, 'door', x, y, zFront - 1, w, h, thick + 3);
+      } else {
+        const swingZ = Math.sin(rad) * dw;
+        const swingX = Math.cos(rad) * dw;
+        if (hingeSide === 'left') {
+          regHit(id, label, 'door', x - 3, y, zFront, Math.max(swingX, 8) + 6, h, swingZ + 4);
+        } else {
+          regHit(id, label, 'door', x + w - Math.max(swingX, 8) - 3, y, zFront, Math.max(swingX, 8) + 6, h, swingZ + 4);
+        }
+      }
+    }
+
+    function drawRightBifoldDoor(id, label, x, y, zFront, totalW, h, thick) {
+      drawBox(x + 1, y + h - 1.5, zFront - 2.5, totalW - 2, 1.8, 2.8, BASE_COL.chrome);
+      if (state.cutawayDoors) return;
+      const a = getAnim(id);
+      const rad = (86 * a) * Math.PI / 180;
+      const gap = 0.25, dw = totalW / 2 - gap * 1.5, dh = h - gap * 2;
+      const rightAnchorX = x + totalW - gap;
+      const col = hoverTint(P().doorPutty, id);
+
+      const rTransform = (lx, ly, lz, lw, lh, ld) => {
+        const piv = M4.translate(rightAnchorX*S, (y + gap)*S, zFront*S);
+        return M4.mul(M4.mul(M4.mul(piv, M4.rotY(rad)), M4.translate((-dw + lx)*S, ly*S, lz*S)), M4.scale(lw*S, lh*S, ld*S));
+      };
+      drawBox(0,0,0,0,0,0, col, 0, 0, rTransform(0, 0, 0, dw, dh, thick));
+
+      const trackX = rightAnchorX - 2 * dw * Math.cos(rad);
+      const lTransform = (lx, ly, lz, lw, lh, ld) => {
+        const piv = M4.translate(trackX*S, (y + gap)*S, zFront*S);
+        return M4.mul(M4.mul(M4.mul(piv, M4.rotY(-rad)), M4.translate(lx*S, ly*S, lz*S)), M4.scale(lw*S, lh*S, ld*S));
+      };
+      drawBox(0,0,0,0,0,0, col, 0, 0, lTransform(0, 0, 0, dw, dh, thick));
+      drawBox(0,0,0,0,0,0, P().handle, 0, 0, lTransform(dw - 4.8, Math.min(dh * 0.48, 102), thick, 2.2, 18, 2.2));
+
+      // Clickable hitbox tracks the folded position cleanly!
+      if (a < 0.35) {
+        regHit(id, label, 'door', x, y, zFront - 1, totalW, h, thick + 4);
+      } else {
+        const spanZ = Math.sin(rad) * dw;
+        regHit(id, label, 'door', Math.min(trackX, rightAnchorX - 10) - 3, y, zFront, (rightAnchorX - trackX) + 14, h, spanZ + 5);
+      }
+    }
+
+    // Blum AVENTOS HK top Independent Horizontal Stay-Lift Door (100% unobstructed access per shelf level!)
+    function drawAventosHKDoor(id, label, x, y, zFront, w, h, thick, maxDeg = 82) {
+      // Compact side stay-lift mechanism housings mounted inside left & right bridge gables
+      drawBox(x + 2.6, y + h - 10, zFront - 18, 2.0, 8.5, 16, BASE_COL.chrome);
+      drawBox(x + w - 4.6, y + h - 10, zFront - 18, 2.0, 8.5, 16, BASE_COL.chrome);
+      if (state.cutawayDoors) return;
+
+      const a = getAnim(id);
+      const gap = 0.25;
+      const dw = w - gap * 2;
+      const dh = h - gap * 2;
+      const col = hoverTint(P().doorPutty, id);
+
+      // Pivots along top front edge (yTop, zFront + thick) so rear top corner dips downward (0 ceiling clash!)
+      const yTop = y + h - gap;
+      const zPiv = zFront + thick;
+      const ang = a * maxDeg * Math.PI / 180;
+
+      const doorT = (lx, ly, lz, lw, lhh, ld) => {
+        const piv = M4.translate((x + gap)*S, yTop*S, zPiv*S);
+        return M4.mul(M4.mul(M4.mul(piv, M4.rotX(-ang)), M4.translate(lx*S, ly*S, lz*S)), M4.scale(lw*S, lhh*S, ld*S));
+      };
+      drawBox(0,0,0,0,0,0, col, 0, 0, doorT(0, -dh, -thick, dw, dh, thick));
+
+      // Sleek silver AVENTOS HK top stay arms visible on left & right sides when lifted!
+      if (a > 0.08) {
+        const midY = yTop - (dh * 0.55) * Math.cos(ang);
+        const midZ = zPiv + (dh * 0.55) * Math.sin(ang);
+        const armStartY = y + h - 6, armStartZ = zFront - 10;
+        const ay1 = Math.min(armStartY, midY), ay2 = Math.max(armStartY, midY);
+        const az1 = Math.min(armStartZ, midZ), az2 = Math.max(armStartZ, midZ);
+        drawBox(x + 3.2, ay1, az1, 1.0, Math.max(ay2 - ay1, 1.6), Math.max(az2 - az1, 1.6), BASE_COL.chrome);
+        drawBox(x + w - 4.2, ay1, az1, 1.0, Math.max(ay2 - ay1, 1.6), Math.max(az2 - az1, 1.6), BASE_COL.chrome);
+      }
+
+      // Clickable hitbox tracks the lifted flap cleanly so you can click it back down!
+      if (a < 0.35) {
+        regHit(id, label, 'door', x, y, zFront - 1, w, h, thick + 4);
+      } else {
+        const botY = yTop - dh * Math.cos(ang);
+        const frontZ = zPiv + dh * Math.sin(ang);
+        regHit(id, label, 'door', x, botY - 2, zFront, w, yTop - botY + 4, (frontZ - zFront) + 4);
+      }
+    }
+
+    function drawDrawer(id, label, x, y, zFront, w, h, boxDepth, dir = 1, hasGrid = false) {
+      // dir = +1 pulls toward +Z (wardrobe drawers); dir = -1 pulls toward -Z (wife's vanity drawers!)
+      const a = getAnim(id);
+      const pull = a * Math.min(boxDepth * 0.65, 28) * dir;
+      const g = 0.25;
+      const col = hoverTint(P().doorPutty, id);
+      const frontZ = dir > 0 ? (zFront + pull) : (zFront + pull - 1.8);
+      drawBox(x + g, y + g, frontZ, w - 2*g, h - 2*g, 1.8, col);
+      // Horizontal pull handle
+      const hZ = dir > 0 ? (frontZ + 1.8) : (frontZ - 1.8);
+      drawBox(x + w/2 - 5.5, y + h/2 - 1, hZ, 11, 2.2, 1.8, P().handle);
+
+      if (Math.abs(pull) > 0.5) {
+        const bx = x + 2, bw = w - 4, bd = boxDepth - 3;
+        const bz = dir > 0 ? (frontZ - bd) : (frontZ + 1.8);
+        drawBox(bx, y + 1.5, bz, bw, 1.5, bd, BASE_COL.oak, 2);
+        drawBox(bx, y + 1.5, bz, 1.4, h - 4, bd, BASE_COL.oak, 2);
+        drawBox(bx + bw - 1.4, y + 1.5, bz, 1.4, h - 4, bd, BASE_COL.oak, 2);
+        // Optional 6 mm oak grid dividers for underwear & socks!
+        if (hasGrid) {
+          const gridH = h - 5.5;
+          for (let gx = 1; gx <= 3; gx++) {
+            drawBox(bx + (bw / 4) * gx - 0.3, y + 3, bz + 2, 0.7, gridH, bd - 4, [0.70, 0.57, 0.43, 1], 2);
+          }
+          drawBox(bx + 1.5, y + 3, bz + bd * 0.5, bw - 3, gridH, 0.7, [0.70, 0.57, 0.43, 1], 2);
+        }
+        const cols = [BASE_COL.shirt2, BASE_COL.shirt1, BASE_COL.pants, P().throwCol];
+        const cz = dir > 0 ? (bz + bd - 17) : (bz + 3);
+        for (let i = 0; i < 4; i++) {
+          const cw = (bw - 6) / 4;
+          drawBox(bx + 2.8 + i * cw, y + 3.2, cz, cw - 2.2, h - 7, 13, cols[i % cols.length]);
+        }
+      }
+      regHit(id, label, 'drawer', x, y, Math.min(zFront, frontZ) - 1, w, h, Math.abs(pull) + 5);
+    }
+
+    // Clickable Pull-Out Oak Tray (Bandeja extraíble) inside M2 & M5 upper cabinets!
+    function drawPullOutTray(id, label, x, y, zBack, w, depth, doorOpen) {
+      const a = getAnim(id);
+      const pull = a * Math.min(depth * 0.68, 26);
+      const col = hoverTint(BASE_COL.oak, id);
+      const trayZ = zBack + pull;
+      // Tray floor + low 5.5 cm rim sides/front/back
+      drawBox(x, y, trayZ, w, 1.8, depth, col, 2);
+      drawBox(x, y + 1.8, trayZ, 1.5, 5.5, depth, col, 2);
+      drawBox(x + w - 1.5, y + 1.8, trayZ, 1.5, 5.5, depth, col, 2);
+      drawBox(x, y + 1.8, trayZ + depth - 1.6, w, 5.5, 1.6, col, 2);
+      // Folded clothes stacks riding smoothly WITH the tray!
+      drawFoldedStacks(x, w, y, trayZ, depth, 2);
+      // Clickable when the parent cabinet door is open (or cutaway)
+      if (doorOpen) {
+        regHit(id, label, 'drawer', x, y, trayZ + depth - 10, w, 18, 12);
+      }
+    }
+
+    function drawHangingRow(xStart, width, railY, zMid, dropH, count, palette) {
+      drawBox(xStart, railY, zMid - 1, width, 2.2, 2.2, BASE_COL.chrome);
+      const step = (width - 4) / count;
+      for (let i = 0; i < count; i++) {
+        const gx = xStart + 2 + i * step;
+        const gh = dropH * (0.82 + (i % 3) * 0.07);
+        drawBox(gx + 0.6, railY - gh - 2, zMid - 18, Math.max(step - 1.4, 2.5), gh, 36, palette[i % palette.length]);
+      }
+    }
+
+    function drawFoldedStacks(xStart, width, shelfY, zBack, depth, stacks = 2) {
+      const cols = [BASE_COL.shirt1, BASE_COL.shirt2, BASE_COL.pants, P().throwCol, BASE_COL.dress3];
+      const sw = (width - 6) / stacks, sd = Math.min(depth - 6, 30);
+      for (let i = 0; i < stacks; i++) {
+        const sx = xStart + 3 + i * sw;
+        for (let k = 0; k < 3; k++) {
+          drawBox(sx + 1, shelfY + 2 + k * 5.2, zBack + depth - sd - 2, sw - 2, 4.6, sd, cols[(i * 2 + k) % cols.length]);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. ROOM ARCHITECTURE + VANITY + ENHET + LEFT MIRROR
+    // =========================================================================
+    function drawRoom(eye) {
+      const H = 249.5, Hsof = 235;
+
+      // Oak plank floor
+      drawBox(0, -2, 0, 438, 2, 53, BASE_COL.floor, 1);
+      drawBox(0, -2, 53, 459.1, 2, 143.3, BASE_COL.floor, 1);
+      drawBox(113.9, -2, 196.3, 345.2, 2, 65.7, BASE_COL.floor, 1);
+
+      // Headboard & Left walls
+      drawBox(-12, 0, -12, 462, H, 12, BASE_COL.wall);
+      drawBox(-12, 0, 0, 12, H, 196.3, BASE_COL.wall);
+      drawBox(0, 0, 0, 1.0, 8, 196.3, BASE_COL.whiteDoor); // exact 1×8 cm baseboard!
+
+      if (state.emptyRoom) {
+        // Full existing 1×8 cm white baseboards along headboard wall & right 53 cm return wall
+        drawBox(0, 0, 0, 438, 8, 1.0, BASE_COL.whiteDoor);
+        drawBox(437, 0, 0, 1.0, 8, 53, BASE_COL.whiteDoor);
+        // Existing Left Bedside 3-Gang Box (x = 148 → 170.5 cm, W = 22.5 cm, center y = 70 cm)
+        drawBox(148, 66.5, 0, 22.5, 7.2, 1.2, BASE_COL.outlet);
+        drawBox(149.2, 67.6, 1.1, 6.2, 5.0, 0.3, [0.88, 0.89, 0.90, 1]);
+        drawBox(156.2, 67.6, 1.1, 6.2, 5.0, 0.3, [0.82, 0.83, 0.84, 1]);
+        drawBox(163.2, 67.6, 1.1, 6.2, 5.0, 0.3, [0.82, 0.83, 0.84, 1]);
+        // Existing Right Bedside 3-Gang Box (28 cm from right wall -> x = 387.5 → 410 cm, W = 22.5 cm, y = 70 cm)
+        drawBox(387.5, 66.5, 0, 22.5, 7.2, 1.2, BASE_COL.outlet);
+        drawBox(388.7, 67.6, 1.1, 6.2, 5.0, 0.3, [0.88, 0.89, 0.90, 1]);
+        drawBox(395.7, 67.6, 1.1, 6.2, 5.0, 0.3, [0.82, 0.83, 0.84, 1]);
+        drawBox(402.7, 67.6, 1.1, 6.2, 5.0, 0.3, [0.82, 0.83, 0.84, 1]);
+        // Existing Lower Ethernet Port directly below Right Bedside Box (to be removed & blanked!)
+        drawBox(395.2, 32, 0, 7.5, 7.5, 1.2, BASE_COL.outlet);
+        drawBox(397.8, 34.8, 1.1, 2.2, 2.0, 0.3, [0.35, 0.38, 0.42, 1]);
+      } else {
+        // Left Wall Full-Length Mirror (45 × 180 × 2 cm) + Floor Doorstop
+        drawBox(0, 22, 63.5, 2.0, 180, 45, BASE_COL.oak, 2);
+        drawBox(1.8, 24, 65.5, 0.6, 176, 41, [0.85, 0.89, 0.91, 1], 3);
+        drawBox(7.5, 0, 116, 3.2, 4.0, 3.2, BASE_COL.chrome);
+      }
+
+      // Entrance Door Wall + Clickable Inward-Swinging Bedroom Door
+      if (eye[2] < 2.25 || eye[0] > 1.35) {
+        drawBox(0, 0, 196.3, 12, Hsof, 10, BASE_COL.wall);
+        drawBox(94, 0, 196.3, 20, Hsof, 10, BASE_COL.wall);
+        drawBox(12, 206, 196.3, 82, Hsof - 206, 10, BASE_COL.wall);
+        const da = getAnim('room_entry');
+        const dRad = (da * 85) * Math.PI / 180;
+        const piv = M4.translate(12*S, 0, 196.3*S);
+        const dMat = M4.mul(M4.mul(piv, M4.rotY(dRad)), M4.scale(81*S, 204*S, 4*S));
+        drawBox(0,0,0,0,0,0, hoverTint(BASE_COL.whiteDoor, 'room_entry'), 0, 0, dMat);
+        // Click hitbox for bedroom door
+        if (da > 0.5) regHit('room_entry', 'Bedroom Entry Door', 'room', 8, 0, 115, 16, 204, 82);
+        else regHit('room_entry', 'Bedroom Entry Door', 'room', 12, 0, 194, 81, 204, 8);
+        drawBox(105, 0, 196.3, 9, H, 65.7, BASE_COL.wall);
+        // Existing physical room light switch on the short jog wall (Shelly 1PM fallback!) + flush caja de registro above it
+        drawBox(113.8, 108, 210, 0.8, 8.2, 8.2, BASE_COL.outlet);
+        drawBox(113.8, 216, 210, 0.4, 14, 16, [0.93, 0.91, 0.88, 1]);
+      }
+
+      // Left Ceiling Soffit (114 cm, H=236) + AC Vent at 76 cm
+      drawBox(0, Hsof, 0, 114, H - Hsof, 196.3, BASE_COL.ceiling);
+      drawBox(114, Hsof + 2.5, 76, 1.2, 8.5, 44, BASE_COL.vent);
+      for (let i = 0; i < 4; i++) drawBox(115.1, Hsof + 3.6 + i * 2, 78, 0.5, 0.8, 40, BASE_COL.ventSlat);
+
+      // Right 53 cm Return + 21.1 cm Outward Step + Balcony Window & Clickable Inward Door
+      drawBox(438, 0, 0, 34, H, 53, BASE_COL.wall);
+      drawBox(438, 0, 53, 21.1, 9, 1.5, BASE_COL.whiteDoor);
+      drawBox(459.1, 0, 53, 13, H, 23, BASE_COL.wall);
+      drawBox(457.6, 0, 53, 1.5, 9, 23, BASE_COL.whiteDoor);
+      drawBox(459.1, 218, 76, 13, H - 218, 176, BASE_COL.wall);
+      drawBox(459.1, 0, 248, 13, H, 14, BASE_COL.wall);
+
+      // Fixed balcony glass frame
+      drawBox(459.1, 0, 76, 6, 218, 6, BASE_COL.frameWhite);
+      drawBox(459.1, 0, 157, 6, 218, 6, BASE_COL.frameWhite);
+      drawBox(459.1, 0, 76, 6, 6, 87, BASE_COL.frameWhite);
+      drawBox(459.1, 212, 76, 6, 6, 87, BASE_COL.frameWhite);
+
+      // Inward-opening balcony door leaf (hinged at z=248, swings inward toward -X!)
+      const ba = getAnim('room_balcony');
+      const bRad = (ba * 80) * Math.PI / 180;
+      const bPiv = M4.translate(459.1*S, 0, 248*S);
+      const bRot = M4.rotY(bRad);
+      const drawLeafPart = (lx, ly, lz, lw, lh, ld, col) => {
+        const m = M4.mul(M4.mul(M4.mul(bPiv, bRot), M4.translate(lx*S, ly*S, lz*S)), M4.scale(lw*S, lh*S, ld*S));
+        drawBox(0,0,0,0,0,0, col, 0, 0, m);
+      };
+      const fCol = hoverTint(BASE_COL.frameWhite, 'room_balcony');
+      drawLeafPart(-5, 0, -88, 5, 216, 6, fCol);
+      drawLeafPart(-5, 0, -6, 5, 216, 6, fCol);
+      drawLeafPart(-5, 0, -88, 5, 8, 88, fCol);
+      drawLeafPart(-5, 210, -88, 5, 6, 88, fCol);
+      drawLeafPart(-8, 102, -84, 3, 12, 2.5, BASE_COL.chrome);
+      if (ba > 0.45) regHit('room_balcony', 'Inward Balcony Door', 'room', 372, 0, 232, 88, 216, 20);
+      else regHit('room_balcony', 'Inward Balcony Door', 'room', 452, 0, 160, 12, 216, 88);
+
+      // IKEA ENHET Laundry Cart (hidden in Empty Room Verification mode!)
+      if (!state.emptyRoom) {
+        const ex = 430.5, ez = 86, ew = 28, ed = 55, eh = 79, wheelH = 7;
+        [[ex+2, ez+2], [ex+ew-5, ez+2], [ex+2, ez+ed-5], [ex+ew-5, ez+ed-5]].forEach(([wx, wz]) => {
+          drawBox(wx, 0, wz, 3.2, wheelH, 3.2, [0.82, 0.83, 0.84, 1]);
+        });
+        drawBox(ex, wheelH, ez, 2.0, eh - wheelH, 2.0, BASE_COL.whiteDoor);
+        drawBox(ex + ew - 2, wheelH, ez, 2.0, eh - wheelH, 2.0, BASE_COL.whiteDoor);
+        drawBox(ex, wheelH, ez + ed - 2, 2.0, eh - wheelH, 2.0, BASE_COL.whiteDoor);
+        drawBox(ex + ew - 2, wheelH, ez + ed - 2, 2.0, eh - wheelH, 2.0, BASE_COL.whiteDoor);
+        drawBox(ex, wheelH + 4, ez, ew, 2.0, ed, BASE_COL.whiteDoor);
+        drawBox(ex, eh - 2, ez, ew, 2.2, 2.2, BASE_COL.whiteDoor);
+        drawBox(ex, eh - 2, ez + ed - 2.2, ew, 2.2, 2.2, BASE_COL.whiteDoor);
+        drawBox(ex + 1.5, wheelH + 6, ez + 1.5, ew - 3, eh - wheelH - 11, ed - 3, [0.89, 0.84, 0.77, 1]);
+        drawBox(ex + 0.6, eh - 18, ez + 1.5, 1.5, 13, ed - 3, [0.85, 0.80, 0.73, 1]);
+        drawBox(ex + 1.2, eh - 6, ez + 1.5, ew - 2.4, 1.6, ed - 3, [0.85, 0.80, 0.73, 1]);
+      }
+
+      // Main Ceiling
+      if (state.showCeiling && eye[1] < 2.48) {
+        drawBox(114, H, 0, 345.1, 4, 262, BASE_COL.ceiling);
+        drawBox(0, H, 0, 114, 4, 196.3, BASE_COL.ceiling);
+      }
+
+      // Opposite 345 cm Wall (shows bare wall + existing 170 cm TV outlets in Empty Room mode; shows Vanity in Design mode!)
+      if (eye[2] < 2.52 || eye[1] > 2.2) {
+        if (eye[2] < 2.52) {
+          drawBox(113.9, 0, 262, 345.2, H, 10, BASE_COL.wall);
+          drawBox(113.9, 0, 261.0, 345.2, 8, 1.0, BASE_COL.whiteDoor);
+          // Existing unused TV outlet cluster dead-center on opposite wall at y = 170 cm!
+          if (state.emptyRoom) {
+            drawBox(274, 166.5, 260.8, 24, 7.2, 1.2, BASE_COL.outlet);
+          }
+        }
+        if (!state.emptyRoom) {
+        const vx = 114.2, vz = 224, vw = 84, vd = 37.5, vTop = 76;
+        const tw = 32, td = 22, tz = 261.5 - td; // 32 × 22 cm floor-to-ceiling corner wood column!
+
+        // 1. Floor-to-ceiling vertical wood corner column (x = 114.2..146.2, z = 239.5..261.5, y = 0..249.5)
+        drawBox(vx, 0, 259.5, tw, H, 2.0, BASE_COL.oak, 2);                // rear vertical wood panel
+        drawBox(vx, 0, tz, 2.2, H, td, BASE_COL.oak, 2);                   // left vertical wood cheek against jog wall
+        drawBox(vx, H - 2.2, tz, tw, 2.2, td, BASE_COL.oak, 2);            // ceiling cap
+        drawBox(vx + 3, H - 2.6, tz + 4, tw - 6, 0.7, 1.4, BASE_COL.led, 0, 1); // top warm LED strip
+
+        // 2. Corner shelves + 2 asymmetrical extended cantilevered shelves (just like your photo!)
+        // Lower small corner shelf at y = 108 cm (32 cm wide)
+        drawBox(vx, 108, tz, tw, 2.2, td, BASE_COL.oak, 2);
+        drawBox(vx + 3, 107.6, tz + 4, tw - 6, 0.6, 1.2, BASE_COL.led, 0, 1);
+        // Extended Shelf 1 at y = 148 cm (84 cm wide extending right across above mirror!)
+        drawBox(vx, 148, tz, vw, 2.4, td, BASE_COL.oak, 2);
+        drawBox(vx + 3, 147.6, tz + 4, tw - 6, 0.6, 1.2, BASE_COL.led, 0, 1);
+        // Extended Shelf 2 at y = 178 cm (84 cm wide!)
+        drawBox(vx, 178, tz, vw, 2.4, td, BASE_COL.oak, 2);
+        drawBox(vx + 3, 177.6, tz + 4, tw - 6, 0.6, 1.2, BASE_COL.led, 0, 1);
+        // Top Corner Shelf at y = 212 cm (32 cm wide — ROUTER RESTS CLEANLY HERE!)
+        drawBox(vx, 212, tz, tw, 2.2, td, BASE_COL.oak, 2);
+        drawBox(vx + 3, 211.6, tz + 4, tw - 6, 0.6, 1.2, BASE_COL.led, 0, 1);
+
+        // Sleek white Wi-Fi router resting neatly on the top corner shelf (y = 214.2 cm, clear of 183 cm head height!)
+        drawBox(vx + 5, 214.2, tz + 6, 20, 14, 7.5, [0.95, 0.95, 0.96, 1]);
+        drawBox(vx + 9, 224.5, tz + 5.7, 1.2, 1.2, 0.5, [0.20, 0.82, 0.45, 1], 0, 1); // subtle green status LED
+
+        // 3. Floating Wood Vanity Desk (84 × 37.5 cm at y = 76 cm, right leg to floor, open knee space below!)
+        drawBox(vx + vw - 2.6, 0, vz, 2.6, vTop, vd, BASE_COL.oak, 2);     // clean right floor leg panel
+        drawBox(vx, vTop - 2.6, vz, vw, 2.6, vd, BASE_COL.oak, 2);         // smooth desktop slab
+        // Under-desk drawer apron box (y = 60..73.4) with 2 CLICKABLE side-by-side wood drawers!
+        drawBox(vx + 2.2, 60, vz + 2, vw - 4.8, 1.8, vd - 2, BASE_COL.oak, 2);
+        drawBox(vx + 2.2, 60, 259.5, vw - 4.8, 14, 2.0, BASE_COL.oak, 2);
+        drawDrawer('van_d1', 'Vanity Left Jewelry/Earring Drawer', vx + 2.4, 61.5, vz + 2.0, 39.2, 11.8, 30, -1, true);
+        drawDrawer('van_d2', 'Vanity Right Beauty Drawer',         vx + 41.8, 61.5, vz + 2.0, 39.2, 11.8, 30, -1, false);
+
+        // 4. Compact tabletop earring mirror + curated perfume/skincare styling!
+        // Standing wood-framed mirror on right side of desk (36 × 42 cm, cleanly below the 148 cm shelf!)
+        drawBox(vx + 44, vTop, 250, 34, 1.5, 8, BASE_COL.oak, 2);          // mirror base stand
+        drawBox(vx + 46, vTop + 1.5, 253, 30, 40, 2.4, BASE_COL.oak, 2);   // slim wood frame
+        drawBox(vx + 47.4, vTop + 2.9, 252.5, 27.2, 37.2, 0.7, [0.85, 0.89, 0.91, 1], 3); // mirror glass
+        // Small perfume bottles & earring tray on desk & shelves
+        drawBox(vx + 12, vTop, vz + 14, 15, 2, 11, BASE_COL.boxCream);
+        drawBox(vx + 10, 110.2, tz + 6, 4.5, 11, 4.5, BASE_COL.dress1);
+        drawBox(vx + 18, 110.2, tz + 8, 5.0, 14, 5.0, BASE_COL.boxCream);
+        drawBox(vx + 48, 150.4, tz + 6, 18, 14, 12, BASE_COL.basket);
+        drawBox(vx + 70, 150.4, tz + 7, 5, 12, 5, P().throwCol);
+        drawBox(vx + 36, 180.4, tz + 7, 14, 16, 10, BASE_COL.boxCream);
+        }
+      }
+
+      // Transparent Balcony Glass
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      drawBox(461, 6, 82, 1.5, 206, 75, BASE_COL.glass);
+      drawLeafPart(-3, 8, -82, 1.5, 202, 76, BASE_COL.glass);
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+
+    // =========================================================================
+    // 6. BED + HEADBOARD OPTIONS + WARDROBE MODULES
+    // =========================================================================
+    function drawBedAndHeadboard(bedCenterX) {
+      const bx = bedCenterX - 75;
+      let bedZ = 2;
+
+      // Headboard options inside the 160 cm alcove!
+      if (state.headboard === 'upholstered') {
+        // Slim 4 cm tailored linen cushioned panel (2 horizontal stitched panels across 158 cm width, y=50..120 cm)
+        bedZ = 5;
+        drawBox(bedCenterX - 79, 50, 1.2, 158, 34, 4.2, P().hbLinen);
+        drawBox(bedCenterX - 79, 85, 1.2, 158, 35, 4.2, P().hbLinen);
+      } else if (state.headboard === 'fluted') {
+        // Vertical Fluted Wood Slats (2 cm deep, full height 48..191 cm across 158 cm)
+        bedZ = 3.5;
+        drawBox(bedCenterX - 79, 48, 1.0, 158, 143, 0.8, P().woodDark);
+        for (let sx = bedCenterX - 78; sx <= bedCenterX + 76; sx += 4.2) {
+          drawBox(sx, 48, 1.5, 2.4, 143, 1.8, BASE_COL.oak, 2);
+        }
+      }
+
+      drawBox(bx - 2, 0, bedZ, 154, 26, 196, BASE_COL.oak, 2);
+      drawBox(bx, 26, bedZ + 1, 150, 24, 192, BASE_COL.linen);
+      drawBox(bx - 1, 24, bedZ + 132, 152, 27.5, 58, P().throwCol);
+      drawBox(bx + 10, 50, bedZ + 4, 60, 22, 22, [0.99, 0.99, 0.98, 1]);
+      drawBox(bx + 80, 50, bedZ + 4, 60, 22, 22, [0.99, 0.99, 0.98, 1]);
+    }
+
+    function drawCarcass(x, y, z, w, h, d, t = 2) {
+      drawBox(x, y, z, w, h, 1.2, BASE_COL.oak, 2);
+      drawBox(x, y, z, w, t, d, BASE_COL.oak, 2);
+      drawBox(x, y + h - t, z, w, t, d, BASE_COL.oak, 2);
+      drawBox(x, y, z, t, h, d, BASE_COL.oak, 2);
+      drawBox(x + w - t, y, z, t, h, d, BASE_COL.oak, 2);
+    }
+
+    function drawOption1or3(isRecessed) {
+      const upperD = isRecessed ? 38 : 50;
+      const baseD = 50, bridgeD = 38;
+
+      drawBox(0, 0, 0, 2, 235, 60, P().doorEdge);
+      drawBox(436, 0, 0, 2, 249.5, upperD, P().doorEdge);
+      if (isRecessed) drawBox(436, 0, 0, 2, 52, baseD, P().doorEdge);
+
+      // M1a (2..114, W=112, H=235, D=60) — WingLine L + Pull-Down Upper Rail (Barra Abatible) + Auto Interior LED!
+      drawBox(2, 0, 0, 112, 8, 56, P().doorEdge);
+      drawCarcass(2, 8, 0, 112, 227, 58.2);
+      drawBox(4, 217, 1.2, 108, 2, 56, BASE_COL.oak, 2);
+      drawBox(10, 219, 14, 44, 13, 36, BASE_COL.boxCream);
+      drawBox(62, 219, 14, 44, 13, 36, BASE_COL.boxCream);
+      // Automatic door-sensor interior LED strips along front inner edges (turns ON when M1a is open or cutaway!)
+      const m1aOpen = state.cutawayDoors || (state.m1aBifold ? getAnim('m1a_bifold') > 0.15 : (getAnim('m1a_L') > 0.15 || getAnim('m1a_R') > 0.15));
+      if (m1aOpen) {
+        drawBox(4.1, 14, 53.5, 1.0, 202, 1.2, BASE_COL.led, 0, 1);
+        drawBox(110.9, 14, 53.5, 1.0, 202, 1.2, BASE_COL.led, 0, 1);
+      }
+      // Pull-Down Upper Hanging Rail (Barra abatible — click wand/rail when M1a is open to swing down to chest height!)
+      const liftA = getAnim('m1a_lift');
+      const liftAng = liftA * 72 * Math.PI / 180; // pivots forward & down 72° around (y=130, z=30)!
+      const armLen = 78;
+      const railY = 130 + armLen * Math.cos(liftAng); // 208 cm up -> ~154 cm down at chest level!
+      const railZ = 30  + armLen * Math.sin(liftAng); // 30 cm inside -> ~104 cm forward!
+      // Side pivot housings + chrome swing arms + central pull-down wand
+      drawBox(4.2, 126, 26, 2.2, 12, 8, BASE_COL.chrome);
+      drawBox(109.6, 126, 26, 2.2, 12, 8, BASE_COL.chrome);
+      drawBox(4.8, Math.min(130, railY), Math.min(30, railZ), 1.4, Math.max(Math.abs(railY - 130), 2), Math.max(Math.abs(railZ - 30), 2), BASE_COL.chrome);
+      drawBox(109.8, Math.min(130, railY), Math.min(30, railZ), 1.4, Math.max(Math.abs(railY - 130), 2), Math.max(Math.abs(railZ - 30), 2), BASE_COL.chrome);
+      drawBox(57.2, railY - 62, railZ - 1, 1.6, 62, 1.6, hoverTint(BASE_COL.chrome, 'm1a_lift')); // center pull wand!
+      drawBox(54, railY - 64, railZ - 1.5, 8, 2.4, 2.6, hoverTint(P().handle, 'm1a_lift'));      // wand handle!
+      drawHangingRow(6, 104, railY, railZ, 78, 14, [BASE_COL.shirt1, BASE_COL.shirt2, BASE_COL.jacket, BASE_COL.shirt2]);
+      if (m1aOpen) {
+        regHit('m1a_lift', 'M1a Pull-Down Rail (Barra Abatible)', 'drawer', 10, railY - 66, railZ - 10, 96, 70, 22);
+      }
+      // Lower fixed hanging rail (y = 104 cm)
+      drawHangingRow(5, 106, 104, 30, 78, 14, [BASE_COL.shirt2, BASE_COL.shirt1, BASE_COL.pants, BASE_COL.pants]);
+      if (state.m1aBifold) {
+        drawRightBifoldDoor('m1a_bifold', 'M1a WingLine L Bi-Fold', 2, 8, 58.2, 112, 227, 1.8);
+      } else {
+        drawHingedDoor('m1a_L', 'M1a Left Door', 2, 8, 58.2, 56, 227, 1.8, 'left', 90, 'right');
+        drawHingedDoor('m1a_R', 'M1a Right Door', 58, 8, 58.2, 56, 227, 1.8, 'right', 95, 'left');
+      }
+
+      // M1b (114..166, W=52, H=249.5, D=60) — 3 × 15.5 cm Drawers (8→54.5) + Tall Dresses + Auto Interior LED!
+      drawBox(114, 0, 0, 52, 8, 56, P().doorEdge);
+      drawCarcass(114, 8, 0, 52, 241.5, 58.2);
+      drawBox(116, 54.5, 1.2, 48, 2, 56, BASE_COL.oak, 2);
+      drawBox(116, 206, 1.2, 48, 2, 56, BASE_COL.oak, 2);
+      const m1bOpen = state.cutawayDoors || getAnim('m1b_door') > 0.15;
+      if (m1bOpen) {
+        drawBox(116.1, 60, 53.5, 1.0, 144, 1.2, BASE_COL.led, 0, 1);
+      }
+      drawDrawer('m1b_d1', 'M1b Bottom Drawer', 114, 8, 58.2, 52, 15.5, 50, 1, false);
+      drawDrawer('m1b_d2', 'M1b Middle Drawer', 114, 23.5, 58.2, 52, 15.5, 50, 1, false);
+      drawDrawer('m1b_d3', 'M1b Top Drawer',    114, 39, 58.2, 52, 15.5, 50, 1, true);
+      drawHangingRow(117, 46, 198, 30, 130, 6, [BASE_COL.dress1, BASE_COL.dress2, BASE_COL.dress3]);
+      drawBox(120, 208, 14, 18, 20, 36, BASE_COL.basket);
+      drawBox(142, 208, 14, 18, 20, 36, BASE_COL.basket);
+      drawHingedDoor('m1b_door', 'M1b Dress Door', 114, 54.5, 58.2, 52, 195, 1.8, 'right', 95, 'left');
+
+      // M2 & M5 Stacked Bedside Columns (3 × 15.5 cm Drawers + Detailed IKEA SKOTAT Flip-Up Oak Cable Hatch + Pull-Out Oak Trays!)
+      const drawStackedCol = (prefix, x, hingeSide) => {
+        const isLeftCol = (hingeSide === 'left');
+        drawBox(x, 0, 0, 55, 8, baseD - 4, P().doorEdge);
+        // Carcass sides, back, bottom & FRONT top rail (leaves rear z=1.8..15.8 TRUE HOLLOW for the 13.5 cm deep SKOTAT tray!)
+        drawBox(x, 8, 0, 55, 46.5, 1.2, BASE_COL.oak, 2);
+        drawBox(x, 8, 0, 55, 2, baseD - 1.8, BASE_COL.oak, 2);
+        drawBox(x, 8, 0, 2, 46.5, baseD - 1.8, BASE_COL.oak, 2);
+        drawBox(x + 53, 8, 0, 2, 46.5, baseD - 1.8, BASE_COL.oak, 2);
+        drawBox(x + 2, 52.5, 16, 51, 2, baseD - 17.8, BASE_COL.oak, 2);
+        // 3 × 15.5 cm external drawers: d1/d2 = full 44 cm depth; d3 (top) = shortened 32 cm depth to clear the 14 cm SKOTAT tray!
+        drawDrawer(`${prefix}_d1`, `${prefix.toUpperCase()} Bottom Drawer (Socks · Oak Grid)`, x, 8,    baseD - 1.8, 55, 15.5, baseD - 6, 1, true);
+        drawDrawer(`${prefix}_d2`, `${prefix.toUpperCase()} Middle Drawer (Underwear · Oak Grid)`, x, 23.5, baseD - 1.8, 55, 15.5, baseD - 6, 1, true);
+        drawDrawer(`${prefix}_d3`, `${prefix.toUpperCase()} Top Nightstand Drawer (32 cm Deep)`, x, 39,   baseD - 1.8, 55, 15.5, 32, 1, false);
+
+        // Warm oak nightstand countertop (y = 54.5..56.7) around the 40 × 14 cm recessed IKEA SKOTAT cable bay!
+        const lampX = x + (isLeftCol ? 11 : 35);
+        const lampZ = baseD - 20;
+        const tx = x + 7.5, tw = 40.0, tz = 1.8, td = 14.0, tyFloor = 41.0;
+
+        // Solid front oak countertop (z = 15.8..baseD) + left & right oak cheek strips flanking the 40 cm hatch opening
+        drawBox(x, 54.5, tz + td, 55, 2.2, baseD - (tz + td), BASE_COL.oak, 2);
+        drawBox(x, 54.5, 0, 7.5, 2.2, tz + td, BASE_COL.oak, 2);
+        drawBox(x + 47.5, 54.5, 0, 7.5, 2.2, tz + td, BASE_COL.oak, 2);
+        drawBox(tx, 54.5, 0, tw, 2.2, tz, BASE_COL.oak, 2);
+
+        // TRUE HOLLOW RECESSED WOOD CABLE TRAY (40 cm wide × 14 cm deep × 13.5 cm clear internal height: y = 41 → 54.5 cm!)
+        const cTrayOak = P().woodDark;
+        drawBox(tx, tyFloor - 1.4, tz, tw, 1.4, td, cTrayOak, 2);              // tray floor
+        drawBox(tx, tyFloor, tz, tw, 13.5, 1.2, cTrayOak, 2);                  // tray rear wall
+        drawBox(tx, tyFloor, tz + td - 1.2, tw, 13.5, 1.2, cTrayOak, 2);       // tray front wall (separates from d3 drawer)
+        drawBox(tx, tyFloor, tz, 1.4, 13.5, td, cTrayOak, 2);                  // tray left end wall
+        drawBox(tx + tw - 1.4, tyFloor, tz, 1.4, 13.5, td, cTrayOak, 2);       // tray right end wall
+        // 35 mm dark cable pass-through grommet hole in rear-right tray floor (drops SKOTAT power cord to hidden wall socket!)
+        drawBox(tx + tw - 6.5, tyFloor + 0.05, tz + 2.5, 3.6, 0.4, 3.6, [0.14, 0.14, 0.15, 1]);
+
+        // EXACT-SCALE 3D IKEA SKOTAT (25 cm long, 45° angled wedge body, 3 EU Schuko sockets + 2 × 45W USB-C PD ports!)
+        const skX = tx + 2.5, skY = tyFloor + 0.4, skZ = tz + 2.2, skLen = 25.0;
+        const cSkotatBody = [0.94, 0.94, 0.93, 1];
+        const cSkotatTrim = [0.80, 0.82, 0.83, 1];
+        const cSocketWell = [0.22, 0.23, 0.24, 1];
+        const skTilt = 42 * Math.PI / 180; // ergonomic 42° upward-facing angle!
+        const skT = (lx, ly, lz, lw, lh, ld) => {
+          const piv = M4.translate(skX*S, skY*S, skZ*S);
+          return M4.mul(M4.mul(M4.mul(piv, M4.rotX(skTilt)), M4.translate(lx*S, ly*S, lz*S)), M4.scale(lw*S, lh*S, ld*S));
+        };
+        // Rear wedge back support block + angled SKOTAT main housing (25 × 5.6 × 5.8 cm)
+        drawBox(skX, skY, skZ - 0.6, skLen, 4.6, 3.8, cSkotatTrim);
+        drawBox(0,0,0,0,0,0, cSkotatBody, 0, 0, skT(0, 0, 0, skLen, 5.4, 5.6));
+        drawBox(0,0,0,0,0,0, cSkotatTrim, 0, 0, skT(-0.3, 0.2, 0.2, 0.4, 5.0, 5.2));
+        drawBox(0,0,0,0,0,0, cSkotatTrim, 0, 0, skT(skLen - 0.1, 0.2, 0.2, 0.4, 5.0, 5.2));
+
+        // 3 EU Schuko sockets along SKOTAT's angled front face (lx = 2.0, 8.2, 14.4 cm)
+        [2.0, 8.2, 14.4].forEach(ox => {
+          drawBox(0,0,0,0,0,0, cSocketWell, 0, 0, skT(ox, 0.9, 5.35, 3.8, 3.8, 0.45));
+          drawBox(0,0,0,0,0,0, [0.92, 0.92, 0.91, 1], 0, 0, skT(ox + 0.5, 1.4, 5.5, 2.8, 2.8, 0.35));
+          // Two EU pin holes + top/bottom earth clips
+          drawBox(0,0,0,0,0,0, [0.15, 0.15, 0.16, 1], 0, 0, skT(ox + 1.0, 2.5, 5.75, 0.5, 0.5, 0.25));
+          drawBox(0,0,0,0,0,0, [0.15, 0.15, 0.16, 1], 0, 0, skT(ox + 2.3, 2.5, 5.75, 0.5, 0.5, 0.25));
+          drawBox(0,0,0,0,0,0, BASE_COL.chrome, 0, 0, skT(ox + 1.65, 1.1, 5.75, 0.5, 0.5, 0.25));
+          drawBox(0,0,0,0,0,0, BASE_COL.chrome, 0, 0, skT(ox + 1.65, 4.0, 5.75, 0.5, 0.5, 0.25));
+        });
+        // 2 × 45W USB-C PD ports on SKOTAT's right end (lx = 20.4 & 22.3 cm)
+        [20.4, 22.3].forEach(ux => {
+          drawBox(0,0,0,0,0,0, BASE_COL.chrome, 0, 0, skT(ux - 0.15, 2.0, 5.55, 1.3, 1.8, 0.25));
+          drawBox(0,0,0,0,0,0, [0.14, 0.14, 0.16, 1], 0, 0, skT(ux, 2.25, 5.7, 1.0, 1.3, 0.2));
+        });
+
+        // SKOTAT's own white power lead exiting right end and dropping through the 35 mm grommet hole!
+        drawBox(skX + skLen, skY + 1.6, skZ + 1.5, 6.5, 0.8, 0.8, [0.90, 0.90, 0.89, 1]);
+        drawBox(skX + skLen + 5.7, tyFloor, skZ + 1.5, 0.8, 2.2, 0.8, [0.90, 0.90, 0.89, 1]);
+
+        // PLUGGED-IN LAMP EU SCHUKO PLUG (Socket #1) + neat coiled excess lamp cord in the 10 cm right slack pocket!
+        const cCordCream = [0.87, 0.83, 0.76, 1];
+        drawBox(0,0,0,0,0,0, [0.96, 0.95, 0.93, 1], 0, 0, skT(2.3, 1.2, 5.7, 3.2, 3.2, 3.4)); // angled Schuko lamp plug head
+        // Coiled extra lamp cord tucked neatly in the 10 cm slack bay right of SKOTAT!
+        drawBox(tx + 29.5, tyFloor + 0.4, tz + 6.5, 7.5, 1.4, 5.5, cCordCream);
+        drawBox(tx + 30.8, tyFloor + 1.2, tz + 7.6, 4.9, 1.2, 3.3, cTrayOak, 2);
+        // Lamp cord rising neatly from tray up through the lid's carved center notch to the ceramic bedside lamp!
+        const notchMidX = tx + tw * 0.5;
+        drawBox(skX + 3.8, tyFloor + 4.8, tz + 9.2, (notchMidX - (skX + 3.8)) + 0.8, 0.7, 0.7, cCordCream);
+        drawBox(notchMidX - 1.5, tyFloor + 4.8, tz + td - 1.8, 0.7, 12.2, 0.7, cCordCream);
+        // Countertop routing from carved oak notch to lamp base
+        const minLX = Math.min(notchMidX - 1.5, lampX + 4.2);
+        drawBox(minLX, 56.75, tz + td - 1.2, Math.abs((lampX + 4.2) - (notchMidX - 1.5)) + 0.7, 0.65, 0.65, cCordCream);
+        drawBox(lampX + 4.2, 56.75, tz + td - 1.2, 0.65, 0.65, lampZ - (tz + td - 1.2), cCordCream);
+
+        // 2 PLUGGED-IN USB-C PHONE CHARGING CABLES (emerging neatly through the carved wood notch with tidy tips!)
+        const cUsbCable = [0.88, 0.90, 0.92, 1];
+        drawBox(0,0,0,0,0,0, [0.96, 0.96, 0.97, 1], 0, 0, skT(20.4, 2.2, 5.8, 1.0, 1.3, 2.2)); // USB-C plug 1
+        drawBox(0,0,0,0,0,0, [0.25, 0.27, 0.30, 1], 0, 0, skT(22.3, 2.2, 5.8, 1.0, 1.3, 2.2)); // USB-C plug 2 (dark cable!)
+        // Cable 1 (white USB-C) rising up through notch & resting neatly toward bed-facing edge of countertop!
+        drawBox(notchMidX + 0.8, tyFloor + 5.2, tz + td - 1.8, 0.6, 11.8, 0.6, cUsbCable);
+        drawBox(notchMidX + 0.8, 56.75, tz + td - 1.8, 0.6, 0.6, 11.5, cUsbCable);
+        drawBox(notchMidX + 0.4, 56.75, tz + td + 9.4, 1.3, 0.9, 2.4, [0.97, 0.97, 0.98, 1]); // neat USB-C tip 1
+        // Cable 2 (charcoal USB-C) rising up through notch & resting beside cable 1!
+        drawBox(notchMidX + 2.6, tyFloor + 5.2, tz + td - 1.8, 0.6, 11.8, 0.6, [0.28, 0.30, 0.33, 1]);
+        drawBox(notchMidX + 2.6, 56.75, tz + td - 1.8, 0.6, 0.6, 8.5, [0.28, 0.30, 0.33, 1]);
+        drawBox(notchMidX + 2.2, 56.75, tz + td + 6.4, 1.3, 0.9, 2.4, [0.22, 0.24, 0.27, 1]); // neat USB-C tip 2
+
+        // 2 CRISP CHROME MINI BUTT HINGES ALONG REAR SEAM OF FLIP-UP HATCH!
+        drawBox(tx + 4.5, 54.4, tz + 0.3, 4.2, 1.4, 1.4, BASE_COL.chrome);
+        drawBox(tx + tw - 8.7, 54.4, tz + 0.3, 4.2, 1.4, 1.4, BASE_COL.chrome);
+
+        // CLICKABLE FLUSH GRAIN-MATCHED OAK FLIP-UP LID WITH CARVED FRONT CABLE/FINGER NOTCH (like your photo!)
+        const hId = `${prefix}_hatch`;
+        const ha = getAnim(hId);
+        const hAng = -ha * 76 * Math.PI / 180; // tilts front (+Z) edge cleanly upward 76°!
+        const lidW = tw - 0.5, lidD = td - 0.5;
+        const lidT = (lx, ly, lz, lw, lh, ld) => {
+          const piv = M4.translate((tx + 0.25)*S, 56.7*S, (tz + 0.25)*S);
+          return M4.mul(M4.mul(M4.mul(piv, M4.rotX(hAng)), M4.translate(lx*S, (ly - 2.0)*S, lz*S)), M4.scale(lw*S, lh*S, ld*S));
+        };
+        const lidCol = hoverTint(BASE_COL.oak, hId);
+        // Built in 3 seamless oak segments leaving a real 8 × 2.0 cm carved front cable/finger notch in the center!
+        const notchW = 8.4, notchD = 2.1, sideW = (lidW - notchW) * 0.5;
+        drawBox(0,0,0,0,0,0, lidCol, 2, 0, lidT(0, 0, 0, lidW, 2.0, lidD - notchD));                      // main rear slab
+        drawBox(0,0,0,0,0,0, lidCol, 2, 0, lidT(0, 0, lidD - notchD, sideW, 2.0, notchD));                // front-left lip
+        drawBox(0,0,0,0,0,0, lidCol, 2, 0, lidT(sideW + notchW, 0, lidD - notchD, sideW, 2.0, notchD));   // front-right lip
+        regHit(hId, `${prefix.toUpperCase()} Oak SKOTAT Flip-Up Hatch`, 'drawer', tx, 54, tz, tw, ha > 0.3 ? 15 : 4, td);
+
+        // ZERO wall switches on oak back wall! Instead: neat exact-scale IKEA BILRESA smart remote (4.0 × 7.0 × 1.9 cm) on the oak nightstand!
+        const bilX = x + (isLeftCol ? 42 : 8.5), bilZ = baseD - 14;
+        drawBox(bilX, 56.75, bilZ, 4.0, 1.5, 7.0, [0.96, 0.96, 0.95, 1]);           // BILRESA body
+        drawBox(bilX + 0.4, 58.25, bilZ + 0.4, 3.2, 0.35, 3.0, [0.91, 0.91, 0.90, 1]); // Button 1
+        drawBox(bilX + 0.4, 58.25, bilZ + 3.6, 3.2, 0.35, 3.0, [0.91, 0.91, 0.90, 1]); // Button 2
+
+        // Open L-shaped oak bedside cubby (56.7..104) — 100% pure, uninterrupted warm oak!
+        drawBox(x, 56.7, 0, 55, 47.3, 1.5, BASE_COL.oak, 2);
+        if (isLeftCol) {
+          drawBox(x, 56.7, 0, 2.5, 47.3, baseD, BASE_COL.oak, 2);
+          drawBox(x + 52.5, 56.7, 0, 2.5, 47.3, 10, BASE_COL.oak, 2);
+        } else {
+          drawBox(x + 52.5, 56.7, 0, 2.5, 47.3, baseD, BASE_COL.oak, 2);
+          drawBox(x, 56.7, 0, 2.5, 47.3, 10, BASE_COL.oak, 2);
+        }
+        // Pretty ceramic-base & pleated-linen shade bedside lamp!
+        drawBox(lampX, 56.8, lampZ, 9, 12, 9, [0.87, 0.82, 0.76, 1]);
+        drawBox(lampX + 3.5, 68.8, lampZ + 3.5, 2, 3, 2, [0.76, 0.64, 0.36, 1]);
+        drawBox(lampX - 2.5, 71.5, lampZ - 2.5, 14, 12, 14, [0.97, 0.94, 0.87, 1]);
+        drawBox(x + 6, 103.2, upperD - 14, 43, 0.8, 1.5, BASE_COL.led, 0, 1);
+
+        // Upper cabinet (104..249.5, D=upperD): 4 clean adjustable warm-oak shelves (no pull-out trays!)
+        drawCarcass(x, 104, 0, 55, 145.5, upperD - 1.8);
+        [132, 160, 188, 218].forEach(sy => drawBox(x + 2, sy, 1.2, 51, 2, upperD - 3.5, BASE_COL.oak, 2));
+        drawFoldedStacks(x + 2, 51, 106, 1.2, upperD - 3.5, 2);
+        drawFoldedStacks(x + 2, 51, 134, 1.2, upperD - 3.5, 2);
+        drawFoldedStacks(x + 2, 51, 162, 1.2, upperD - 3.5, 2);
+        drawBox(x + 10, 190, 6, 35, 18, upperD - 12, BASE_COL.boxCream);
+        drawBox(x + 12, 220, 8, 31, 16, upperD - 16, BASE_COL.basket);
+        drawHingedDoor(`${prefix}_upper`, `${prefix.toUpperCase()} Upper Cabinet Door`, x, 104, upperD - 1.8, 55, 145.5, 1.8, hingeSide, 95, null);
+      };
+      drawStackedCol('m2', 166, 'left');
+      drawStackedCol('m5', 381, 'right');
+
+      // Bed Alcove + Recessed Open Oak Bookshelf (161.5..189.5 cm, 20 cm deep) + Monolithic Single-Door 60 cm Bridge (189.5..249.5 cm)!
+      drawBox(221, 0, 0, 160, 8, 1.0, BASE_COL.whiteDoor);
+      drawBedAndHeadboard(301);
+
+      // 1. Recessed Warm-Oak Open Bookshelf underneath the Bridge (x=221..381, y=161.5..189.5, D=20 cm — clears pillows completely!)
+      const shD = 20, shY = 161.5;
+      drawBox(221, shY, 0, 160, 28, 1.2, BASE_COL.oak, 2);                  // warm oak rear back panel
+      drawBox(221, shY, 0, 160, 2.2, shD, BASE_COL.oak, 2);                 // solid 22 mm oak bottom shelf
+      drawBox(221, shY, 0, 2.0, 28, shD, BASE_COL.oak, 2);                  // left cheek bolted to M2 gable
+      drawBox(379, shY, 0, 2.0, 28, shD, BASE_COL.oak, 2);                  // right cheek bolted to M5 gable
+      // 2 slender oak bookend dividers (x=274 & 327 cm) — prevent book sag & tie cleanly up to the bridge bottom deck!
+      drawBox(273.5, shY + 2.2, 1.2, 1.8, 25.8, shD - 1.5, BASE_COL.oak, 2);
+      drawBox(326.5, shY + 2.2, 1.2, 1.8, 25.8, shD - 1.5, BASE_COL.oak, 2);
+      // Warm 2700K CRI 90+ recessed LED channel tucked under the bookshelf (washes wall & bed with cozy indirect light!)
+      drawBox(225, shY - 0.7, 13, 152, 0.8, 1.6, BASE_COL.led, 0, 1);
+
+      // Curated hardcover/paperback books & small decor arranged across the 3 oak book bays!
+      const bookCols = [
+        [0.36, 0.44, 0.48, 1], [0.76, 0.65, 0.54, 1], [0.58, 0.42, 0.38, 1],
+        [0.88, 0.85, 0.79, 1], [0.42, 0.50, 0.44, 1], [0.28, 0.32, 0.38, 1],
+        [0.72, 0.58, 0.44, 1], [0.82, 0.78, 0.72, 1]
+      ];
+      let bxCur = 224.5;
+      [21, 22.5, 19.5, 23, 20.5, 22, 18.5, 21.5, 20].forEach((bh, i) => {
+        const bw = (i % 3 === 0) ? 3.2 : 2.5;
+        drawBox(bxCur, shY + 2.2, 3.2, bw, bh, 14.5, bookCols[i % bookCols.length]);
+        bxCur += bw + 0.35;
+      });
+      drawBox(280, shY + 2.2, 4.0, 20, 2.8, 13.5, bookCols[3]);
+      drawBox(281, shY + 5.0, 4.4, 18, 2.5, 12.5, bookCols[0]);
+      drawBox(282, shY + 7.5, 4.8, 16, 2.4, 12.0, bookCols[6]);
+      bxCur = 306;
+      [22, 20, 23.5, 19, 21, 22.5].forEach((bh, i) => {
+        drawBox(bxCur, shY + 2.2, 3.2, 2.7, bh, 14.5, bookCols[(i + 3) % bookCols.length]);
+        bxCur += 3.05;
+      });
+      bxCur = 330.5;
+      [20.5, 23, 21.5, 19, 22, 21, 23.5, 19.5, 21, 20].forEach((bh, i) => {
+        const bw = (i % 2 === 0) ? 2.8 : 2.4;
+        drawBox(bxCur, shY + 2.2, 3.2, bw, bh, 14.5, bookCols[(i + 5) % bookCols.length]);
+        bxCur += bw + 0.35;
+      });
+
+      // 2. Completely Open Single-Box Bridge (160 × 60 × 38 cm, y = 189.5..249.5 cm) — ZERO horizontal or vertical dividers!
+      drawCarcass(221, 189.5, 0, 160, 60.0, bridgeD - 1.8, 3.2); // reinforced 32–38 mm steel-core bottom/top deck!
+
+      // Unobstructed 154 × 53.6 cm interior: bulky duvets, stacked pillows, long storage bags & baskets!
+      drawBox(228, 193, 5, 48, 26, 28, BASE_COL.linen);
+      drawBox(228, 220, 6, 44, 18, 26, BASE_COL.boxCream);
+      drawBox(282, 193, 5, 44, 14, 27, [0.98, 0.98, 0.97, 1]);
+      drawBox(282, 208, 5, 44, 14, 27, [0.98, 0.98, 0.97, 1]);
+      drawBox(282, 223, 6, 42, 16, 25, BASE_COL.linen);
+      drawBox(332, 193, 5, 40, 24, 26, BASE_COL.basket);
+      drawBox(334, 218, 6, 36, 18, 25, BASE_COL.boxCream);
+
+      // Single Monolithic 160 × 60 cm Blum AVENTOS HK top Stay-Lift Door (75° opening-angle limiter clears ceiling cleanly!)
+      drawAventosHKDoor('br_single', 'Bridge Single Lift Door (160 × 60 cm AVENTOS HK top)', 221, 189.5, bridgeD - 1.8, 160, 60.0, 1.8, 75);
+    }
+
+    function drawOption2() {
+      drawBox(0, 0, 0, 2, 236, 60, P().doorEdge);
+      drawBox(436, 0, 0, 2, 249.5, 53, P().doorEdge);
+
+      drawBox(2, 0, 0, 112, 8, 56, P().doorEdge);
+      drawCarcass(2, 8, 0, 112, 228, 58.2);
+      drawBox(4, 218, 1.2, 108, 2, 56, BASE_COL.oak, 2);
+      drawBox(78, 10, 1.2, 2, 208, 56, BASE_COL.oak, 2);
+      drawHangingRow(5, 72, 208, 30, 82, 9, [BASE_COL.shirt1, BASE_COL.shirt2, BASE_COL.jacket]);
+      drawHangingRow(5, 72, 106, 30, 80, 9, [BASE_COL.shirt2, BASE_COL.pants, BASE_COL.shirt1]);
+      drawHangingRow(81, 30, 208, 30, 134, 4, [BASE_COL.dress1, BASE_COL.dress2, BASE_COL.dress3]);
+      drawBox(80, 52, 1.2, 32, 2, 56, BASE_COL.oak, 2);
+      drawDrawer('m1_id1', 'M1 Dress Bottom Drawer', 80, 8, 55, 32, 21, 48, 1);
+      drawDrawer('m1_id2', 'M1 Dress Upper Drawer', 80, 29, 55, 32, 21, 48, 1);
+      if (state.m1aBifold) {
+        drawRightBifoldDoor('m1a_bifold', 'M1 WingLine L Bi-Fold', 2, 8, 58.2, 112, 228, 1.8);
+      } else {
+        drawHingedDoor('m1a_L', 'M1 Left Door', 2, 8, 58.2, 56, 228, 1.8, 'left', 90, 'right');
+        drawHingedDoor('m1a_R', 'M1 Right Door', 58, 8, 58.2, 56, 228, 1.8, 'right', 95, 'left');
+      }
+
+      const drawTower = (prefix, x, d, hingeSide, topHinge) => {
+        drawBox(x, 0, 0, 48, 8, d - 4, P().doorEdge);
+        drawCarcass(x, 8, 0, 48, 241.5, d - 1.8);
+        [8, 24, 40].forEach((dy, i) => drawDrawer(`${prefix}_d${i+1}`, `${prefix.toUpperCase()} Drawer ${i+1}`, x, dy, d - 1.8, 48, 16, d - 6, 1));
+        [56, 90, 124, 158, 192].forEach(sy => drawBox(x + 2, sy, 1.2, 44, 2, d - 3.5, BASE_COL.oak, 2));
+        drawFoldedStacks(x + 2, 44, 56, 1.2, d - 3.5, 2);
+        drawFoldedStacks(x + 2, 44, 90, 1.2, d - 3.5, 2);
+        drawFoldedStacks(x + 2, 44, 124, 1.2, d - 3.5, 2);
+        drawBox(x + 8, 195, 8, 32, 22, d - 16, BASE_COL.basket);
+        drawHingedDoor(`${prefix}_mid`, `${prefix.toUpperCase()} Middle Door`, x, 56, d - 1.8, 48, 136, 1.8, hingeSide, 95, hingeSide === 'left' ? 'right' : 'left');
+        drawHingedDoor(`${prefix}_top`, `${prefix.toUpperCase()} Top Altillo`, x, 192, d - 1.8, 48, 57.5, 1.8, topHinge, 90, null);
+      };
+      drawTower('m2', 114, 60, 'left', 'right');
+      drawTower('m6', 388, 53, 'right', 'right');
+
+      drawBox(162, 0, 0, 226, 192, 1.2, P().alcoveWall);
+      drawBedAndHeadboard(275);
+      drawBox(166, 191.2, 12, 218, 1.0, 2, BASE_COL.led, 0, 1);
+
+      const drawNiche = (prefix, x, shelfLeft) => {
+        drawBox(x, 0, 0, 33, 8, 41, P().doorEdge);
+        drawCarcass(x, 8, 0, 33, 40, 43.2);
+        drawDrawer(`${prefix}_d1`, `${prefix.toUpperCase()} Lower Drawer`, x, 8, 43.2, 33, 20, 38, 1);
+        drawDrawer(`${prefix}_d2`, `${prefix.toUpperCase()} Top Drawer`, x, 28, 43.2, 33, 20, 38, 1);
+        drawBox(x + 11, 64, 1.2, 10, 5.5, 1, BASE_COL.outlet);
+        const sx = shelfLeft ? x : x + 7;
+        drawBox(sx, 88, 1.2, 26, 2.5, 22, P().doorPutty);
+        drawBox(sx, 128, 1.2, 26, 2.5, 22, P().doorPutty);
+      };
+      drawNiche('m3', 162, true);
+      drawNiche('m5', 355, false);
+
+      drawCarcass(162, 192, 0, 226, 57.5, 36.2, 2.5);
+      const bW = 226 / 4;
+      for (let i = 1; i < 4; i++) drawBox(162 + i * bW - 1, 194, 1.2, 2, 53.5, 34.5, BASE_COL.oak, 2);
+      drawBox(168, 195, 6, 42, 22, 26, BASE_COL.linen);
+      drawBox(162 + bW + 8, 195, 6, 40, 18, 26, [0.98, 0.98, 0.97, 1]);
+      drawBox(162 + bW*2 + 8, 195, 6, 40, 18, 26, BASE_COL.boxCream);
+      drawBox(162 + bW*3 + 8, 195, 6, 36, 22, 24, BASE_COL.basket);
+      for (let i = 0; i < 4; i++) {
+        drawHingedDoor(`br_${i+1}`, `Bridge Door ${i+1}`, 162 + i * bW, 192, 36.2, bW, 57.5, 1.8, i < 2 ? 'left' : 'right', 90, null);
+      }
+    }
+
+    // =========================================================================
+    // 7. HIGHLIGHT WIREFRAME + PROXIMITY 3D DIMENSION BARS & OVERLAYS
+    // =========================================================================
+    function drawHighlightOverlay(timeMs) {
+      if (!state.highlightId) return;
+      const z = getHighlightZones().find(item => item.id === state.highlightId);
+      if (!z) return;
+      const [bx, by, bz, bw, bh, bd] = z.box;
+      const pad = 0.8, x = bx - pad, y = by - pad, zz = bz - pad, w = bw + pad * 2, h = bh + pad * 2, d = bd + pad * 2;
+      const pulse = 0.5 + 0.5 * Math.sin(timeMs * 0.005);
+      const edgeCol = [0.18, 0.52 + 0.16 * pulse, 1.0, 0.95];
+      const fillCol = [0.18, 0.52, 1.0, 0.13 + 0.06 * pulse];
+      const t = 1.6;
+
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      drawBox(x, y, zz, w, h, d, fillCol, 0, 1);
+      drawBox(x, y, zz, w, t, t, edgeCol, 0, 1);
+      drawBox(x, y + h - t, zz, w, t, t, edgeCol, 0, 1);
+      drawBox(x, y, zz + d - t, w, t, t, edgeCol, 0, 1);
+      drawBox(x, y + h - t, zz + d - t, w, t, t, edgeCol, 0, 1);
+      drawBox(x, y, zz, t, h, t, edgeCol, 0, 1);
+      drawBox(x + w - t, y, zz, t, h, t, edgeCol, 0, 1);
+      drawBox(x, y, zz + d - t, t, h, t, edgeCol, 0, 1);
+      drawBox(x + w - t, y, zz + d - t, t, h, t, edgeCol, 0, 1);
+      drawBox(x, y, zz, t, t, d, edgeCol, 0, 1);
+      drawBox(x + w - t, y, zz, t, t, d, edgeCol, 0, 1);
+      drawBox(x, y + h - t, zz, t, t, d, edgeCol, 0, 1);
+      drawBox(x + w - t, y + h - t, zz, t, t, d, edgeCol, 0, 1);
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+
+    function projectPoint(vp, wx, wy, wz, cwPx, chPx) {
+      const cx = vp[0]*wx + vp[4]*wy + vp[8]*wz + vp[12];
+      const cy = vp[1]*wx + vp[5]*wy + vp[9]*wz + vp[13];
+      const cw = vp[3]*wx + vp[7]*wy + vp[11]*wz + vp[15];
+      if (cw <= 0.15) return null;
+      const ndcX = cx / cw, ndcY = cy / cw;
+      if (ndcX < -1.05 || ndcX > 1.05 || ndcY < -1.05 || ndcY > 1.05) return null;
+      return [(ndcX * 0.5 + 0.5) * cwPx, (1 - (ndcY * 0.5 + 0.5)) * chPx];
+    }
+
+    function drawProximityDimensions(vp, cwPx, chPx) {
+      const layer = document.getElementById('dims-layer');
+      if (!isMeasureActive()) {
+        layer.style.display = 'none';
+        return;
+      }
+      layer.style.display = 'block';
+      const dims = getDimensions();
+      const useCursor = state.mouseX >= 0 && state.mouseX <= cwPx && state.mouseY >= 0 && state.mouseY <= chPx;
+      const refX = useCursor ? state.mouseX : cwPx * 0.5;
+      const refY = useCursor ? state.mouseY : chPx * 0.5;
+
+      // Score every dimension by screen proximity to mouse (or viewport center)
+      const scored = dims.map(d => {
+        const mx = (d.p1[0] + d.p2[0]) * 0.5 * S;
+        const my = (d.p1[1] + d.p2[1]) * 0.5 * S;
+        const mz = (d.p1[2] + d.p2[2]) * 0.5 * S;
+        const scr = projectPoint(vp, mx, my, mz, cwPx, chPx);
+        const dist = scr ? Math.hypot(scr[0] - refX, scr[1] - refY) : 99999;
+        return { d, scr, dist };
+      });
+      scored.sort((a, b) => a.dist - b.dist);
+      const nearIds = new Set(scored.slice(0, 3).filter(s => s.scr && s.dist < 260).map(s => s.d.id));
+
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      for (const item of scored) {
+        const { d, scr } = item;
+        const el = document.getElementById('dim-' + d.id);
+        const isNear = nearIds.has(d.id);
+
+        // Draw 3D measurement bar directly in WebGL!
+        const x1 = Math.min(d.p1[0], d.p2[0]), x2 = Math.max(d.p1[0], d.p2[0]);
+        const y1 = Math.min(d.p1[1], d.p2[1]), y2 = Math.max(d.p1[1], d.p2[1]);
+        const z1 = Math.min(d.p1[2], d.p2[2]), z2 = Math.max(d.p1[2], d.p2[2]);
+        const thick = isNear ? 2.2 : 1.1;
+        const barCol = isNear ? [0.98, 0.65, 0.10, 0.96] : [0.96, 0.80, 0.35, 0.40];
+        drawBox(x1 - thick/2, y1 - thick/2, z1 - thick/2, Math.max(x2 - x1, thick), Math.max(y2 - y1, thick), Math.max(z2 - z1, thick), barCol, 0, 1);
+        // End ticks
+        const tk = isNear ? 5.5 : 3.0;
+        drawBox(d.p1[0] - tk/2, d.p1[1] - tk/2, d.p1[2] - tk/2, tk, tk, tk, barCol, 0, 1);
+        drawBox(d.p2[0] - tk/2, d.p2[1] - tk/2, d.p2[2] - tk/2, tk, tk, tk, barCol, 0, 1);
+
+        if (el) {
+          if (!scr) {
+            el.style.display = 'none';
+          } else {
+            el.style.display = 'block';
+            el.classList.toggle('near', isNear);
+            el.style.opacity = isNear ? '1' : (state.emptyRoom ? '0.88' : '0.58');
+            el.style.transform = `translate(-50%, -50%) translate3d(${scr[0].toFixed(1)}px, ${scr[1].toFixed(1)}px, 0)`;
+          }
+        }
+      }
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+
+    function updateProjectedLabels(vp, cwPx, chPx) {
+      const layer = document.getElementById('labels-layer');
+      if (!state.showLabels || isMeasureActive()) {
+        layer.style.display = 'none';
+        return;
+      }
+      layer.style.display = 'block';
+      for (const z of getHighlightZones()) {
+        const el = document.getElementById('pin-' + z.id);
+        if (!el) continue;
+        const scr = projectPoint(vp, z.labelPos[0]*S, z.labelPos[1]*S, z.labelPos[2]*S, cwPx, chPx);
+        if (!scr) { el.style.display = 'none'; continue; }
+        el.style.display = 'block';
+        el.style.transform = `translate(-50%, -50%) translate3d(${scr[0].toFixed(1)}px, ${scr[1].toFixed(1)}px, 0)`;
+      }
+    }
+
+    // =========================================================================
+    // 8. 3D RAYCASTING (CLICK & HOVER INDIVIDUAL DOORS/DRAWERS) + INPUT
+    // =========================================================================
+    let lastVP = M4.ident();
+
+    function screenToRay(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+      const invVP = M4.invert(lastVP);
+      const unproj = zNdc => {
+        const x = invVP[0]*nx + invVP[4]*ny + invVP[8]*zNdc + invVP[12];
+        const y = invVP[1]*nx + invVP[5]*ny + invVP[9]*zNdc + invVP[13];
+        const z = invVP[2]*nx + invVP[6]*ny + invVP[10]*zNdc + invVP[14];
+        const w = invVP[3]*nx + invVP[7]*ny + invVP[11]*zNdc + invVP[15];
+        return [x/w, y/w, z/w];
+      };
+      const p0 = unproj(-1), p1 = unproj(1);
+      const dx = p1[0]-p0[0], dy = p1[1]-p0[1], dz = p1[2]-p0[2];
+      const len = Math.hypot(dx, dy, dz) || 1;
+      return { orig: [p0[0]/S, p0[1]/S, p0[2]/S], dir: [dx/len, dy/len, dz/len] }; // in cm!
+    }
+
+    function intersectAABB(ray, bMin, bMax) {
+      let tmin = -1e9, tmax = 1e9;
+      for (let i = 0; i < 3; i++) {
+        if (Math.abs(ray.dir[i]) < 1e-6) {
+          if (ray.orig[i] < bMin[i] || ray.orig[i] > bMax[i]) return null;
+        } else {
+          let t1 = (bMin[i] - ray.orig[i]) / ray.dir[i];
+          let t2 = (bMax[i] - ray.orig[i]) / ray.dir[i];
+          if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+          tmin = Math.max(tmin, t1);
+          tmax = Math.min(tmax, t2);
+          if (tmin > tmax) return null;
+        }
+      }
+      return tmax >= 0 ? Math.max(tmin, 0) : null;
+    }
+
+    function pickHit(clientX, clientY) {
+      const ray = screenToRay(clientX, clientY);
+      let best = null, bestT = 1e9;
+      for (const h of hitBoxes) {
+        const t = intersectAABB(ray, h.min, h.max);
+        if (t !== null && t < bestT) { bestT = t; best = h; }
+      }
+      return best;
+    }
+
+    let dragMode = null, lastX = 0, lastY = 0, downX = 0, downY = 0;
+
+    canvas.addEventListener('pointerdown', e => {
+      state.goalCam = null;
+      dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+      lastX = downX = e.clientX;
+      lastY = downY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('pointermove', e => {
+      const rect = canvas.getBoundingClientRect();
+      state.mouseX = e.clientX - rect.left;
+      state.mouseY = e.clientY - rect.top;
+
+      if (!dragMode) {
+        const hit = pickHit(e.clientX, e.clientY);
+        state.hoveredId = hit ? hit.id : null;
+        canvas.classList.toggle('hover-interactive', !!hit);
+        return;
+      }
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (state.navMode === 'walk') {
+        // First-person 360° look-around
+        state.walkYaw -= dx * 0.0055;
+        state.walkPitch = Math.max(-1.1, Math.min(1.1, state.walkPitch - dy * 0.0055));
+      } else if (dragMode === 'orbit') {
+        state.yaw -= dx * 0.007;
+        state.pitch = Math.max(-0.25, Math.min(1.42, state.pitch + dy * 0.007));
+      } else {
+        const spd = state.dist * 0.0016;
+        const cx = Math.cos(state.yaw), sx = Math.sin(state.yaw);
+        state.target[0] -= dx * spd * cx;
+        state.target[2] += dx * spd * sx;
+        state.target[1] += dy * spd;
+      }
+    });
+    canvas.addEventListener('pointerleave', () => {
+      state.mouseX = -999; state.mouseY = -999; state.hoveredId = null;
+      canvas.classList.remove('hover-interactive');
+    });
+    canvas.addEventListener('pointerup', e => {
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      dragMode = null;
+      if (moved < 5) {
+        const hit = pickHit(e.clientX, e.clientY);
+        if (hit) {
+          const next = state.openMap[hit.id] ? 0 : 1;
+          state.openMap[hit.id] = next;
+          if (hit.type === 'door') state.cutawayDoors = false;
+          syncButtons();
+          showToast(`${next ? 'Opened' : 'Closed'}: ${hit.label}`);
+        }
+      }
+    });
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      state.goalCam = null;
+      if (state.navMode === 'walk') {
+        // Scroll adjusts eye height in Walk Mode (e.g. sit on bed at 95 cm vs stand at 185 cm)
+        state.walkPos[1] = Math.max(0.80, Math.min(2.20, state.walkPos[1] - e.deltaY * 0.0015));
+      } else {
+        state.dist = Math.max(0.55, Math.min(8.5, state.dist * (1 + e.deltaY * 0.001)));
+      }
+    }, { passive: false });
+
+    // Keyboard controls: WASD / Arrows to navigate + Q/E height + Hold M/Alt to Measure + R to reset!
+    const navKeyMap = {
+      w: 'w', arrowup: 'w',
+      s: 's', arrowdown: 's',
+      a: 'a', arrowleft: 'a',
+      d: 'd', arrowright: 'd',
+      q: 'q', e: 'e'
+    };
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'm' || e.key === 'Alt') {
+        if (!state.measureKeyHeld) { state.measureKeyHeld = true; syncButtons(); }
+      }
+      if (navKeyMap[k]) {
+        if (k.startsWith('arrow')) e.preventDefault();
+        state.goalCam = null;
+        state.keys[navKeyMap[k]] = true;
+      }
+      if (k === 'r') goCam('front');
+    });
+    window.addEventListener('keyup', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'm' || e.key === 'Alt') {
+        state.measureKeyHeld = false; syncButtons();
+      }
+      if (navKeyMap[k]) state.keys[navKeyMap[k]] = false;
+    });
+    window.addEventListener('blur', () => {
+      state.keys = {};
+      if (state.measureKeyHeld) { state.measureKeyHeld = false; syncButtons(); }
+    });
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.floor(canvas.clientWidth * dpr);
+      const h = Math.floor(canvas.clientHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    }
+
+    function frame() {
+      if (!gl) return;
+      resize();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+
+      // Smoothly animate every individual door, drawer, and room door independently!
+      const allKeys = new Set([...Object.keys(state.openMap), ...Object.keys(state.animMap)]);
+      for (const k of allKeys) {
+        const tgt = state.openMap[k] ? 1 : 0;
+        const cur = state.animMap[k] || 0;
+        state.animMap[k] = Math.abs(tgt - cur) < 0.001 ? tgt : cur + (tgt - cur) * 0.14;
+      }
+
+      if (state.goalCam) {
+        const g = state.goalCam;
+        state.yaw += (g.yaw - state.yaw) * 0.12;
+        state.pitch += (g.pitch - state.pitch) * 0.12;
+        state.dist += (g.dist - state.dist) * 0.12;
+        for (let i = 0; i < 3; i++) state.target[i] += (g.target[i] - state.target[i]) * 0.12;
+        if (Math.abs(g.yaw - state.yaw) < 0.003 && Math.abs(g.dist - state.dist) < 0.01) state.goalCam = null;
+      }
+
+      const isLight = !window.matchMedia('(prefers-color-scheme: dark)').matches;
+      gl.clearColor(isLight ? 0.94 : 0.11, isLight ? 0.94 : 0.12, isLight ? 0.93 : 0.14, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+
+      // Smooth WASD / Arrow movement in BOTH Walk Mode and Orbit Mode!
+      const fwd = (state.keys.w ? 1 : 0) - (state.keys.s ? 1 : 0);
+      const strafe = (state.keys.d ? 1 : 0) - (state.keys.a ? 1 : 0);
+      const vert = (state.keys.e ? 1 : 0) - (state.keys.q ? 1 : 0);
+
+      let eye, lookTarget;
+      if (state.navMode === 'walk') {
+        const spd = 0.032; // ~1.9 m/s natural indoor walking speed
+        // Forward vector in XZ when walkYaw=0 is (0, -1) facing the headboard wall
+        const fx = -Math.sin(state.walkYaw), fz = -Math.cos(state.walkYaw);
+        const rx =  Math.cos(state.walkYaw), rz = -Math.sin(state.walkYaw);
+        state.walkPos[0] += (fx * fwd + rx * strafe) * spd;
+        state.walkPos[2] += (fz * fwd + rz * strafe) * spd;
+        state.walkPos[1] += vert * 0.02;
+        // Keep comfortably inside bedroom walls
+        state.walkPos[0] = Math.max(0.24, Math.min(4.42, state.walkPos[0]));
+        state.walkPos[2] = Math.max(0.68, Math.min(2.44, state.walkPos[2]));
+        state.walkPos[1] = Math.max(0.80, Math.min(2.22, state.walkPos[1]));
+
+        eye = [...state.walkPos];
+        const cp = Math.cos(state.walkPitch);
+        lookTarget = [
+          eye[0] - Math.sin(state.walkYaw) * cp,
+          eye[1] + Math.sin(state.walkPitch),
+          eye[2] - Math.cos(state.walkYaw) * cp
+        ];
+      } else {
+        if (fwd || strafe || vert) {
+          const spd = 0.035;
+          const fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
+          const rx =  Math.cos(state.yaw), rz = -Math.sin(state.yaw);
+          state.target[0] += (fx * fwd + rx * strafe) * spd;
+          state.target[2] += (fz * fwd + rz * strafe) * spd;
+          state.target[1] += vert * 0.025;
+        }
+        eye = [
+          state.target[0] + state.dist * Math.cos(state.pitch) * Math.sin(state.yaw),
+          state.target[1] + state.dist * Math.sin(state.pitch),
+          state.target[2] + state.dist * Math.cos(state.pitch) * Math.cos(state.yaw)
+        ];
+        lookTarget = state.target;
+      }
+
+      const proj = M4.perspective(state.navMode === 'walk' ? 62 * Math.PI / 180 : 46 * Math.PI / 180, canvas.width / canvas.height, 0.05, 30);
+      const view = M4.lookAt(eye, lookTarget, [0, 1, 0]);
+      lastVP = M4.mul(proj, view);
+      gl.uniformMatrix4fv(loc.uProj, false, proj);
+      gl.uniformMatrix4fv(loc.uView, false, view);
+
+      const ledX = state.option === 2 ? 2.75 : 3.01;
+      gl.uniform3f(loc.uLedPos, ledX, 1.60, 0.16);
+
+      hitBoxes = [];
+      if (!state.emptyRoom) {
+        if (state.option === 1) drawOption1or3(false);
+        else if (state.option === 3) drawOption1or3(true);
+        else drawOption2();
+      }
+
+      drawRoom(eye);
+      drawHighlightOverlay(performance.now());
+      drawProximityDimensions(lastVP, canvas.clientWidth, canvas.clientHeight);
+      updateProjectedLabels(lastVP, canvas.clientWidth, canvas.clientHeight);
+
+      requestAnimationFrame(frame);
+    }
+
+    buildPaletteGrid();
+    syncButtons();
+    buildHighlightUI();
+    updateInfoStrip();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
