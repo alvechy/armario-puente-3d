@@ -145,7 +145,6 @@
           <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('front')">Frontal</button>
           <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('leftSoffit')">Espejo izq.</button>
           <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('rightCorner')">Der. y ENHET</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('vanity')">Tocador</button>
           <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('dollhouse')">Planta</button>
           <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition font-medium text-[var(--primary)]" onclick="goCam('hatchDetail')">Detalle tapa cables</button>
           <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('bedView')">Cama</button>
@@ -665,7 +664,7 @@
     }
 
     const ALL_DOOR_IDS = ['m1a_bifold', 'm1b_door', 'm2_upper', 'm5_upper', 'br_L', 'br_R'];
-    const ALL_DRAWER_IDS = ['m1b_d1', 'm1b_d2', 'm1b_d3', 'm2_d1', 'm2_d2', 'm2_d3', 'm5_d1', 'm5_d2', 'm5_d3', 'van_d1', 'van_d2'];
+    const ALL_DRAWER_IDS = ['m1b_d1', 'm1b_d2', 'm1b_d3', 'm2_d1', 'm2_d2', 'm2_d3', 'm5_d1', 'm5_d2', 'm5_d3'];
 
     function setAllDoors(mode) {
       if (mode === 'cutaway') {
@@ -778,14 +777,6 @@
           cam: { yaw: -0.58, pitch: 0.18, dist: 2.75, target: [4.18, 0.85, 0.85] },
           desc: 'Ubicado junto al cristal fijo del balcón: deja 36 cm frente a los cajones de M5, ~19 cm hasta la hoja abatible del balcón y 55 cm de paso lateral.',
           upgrade: 'Con 4 ruedas para moverlo cómodamente a la lavandería.'
-        },
-        {
-          id: 'VANITY', tag: 'Tocador', title: 'Rincón Tocador + Estantería (Fase futura)',
-          dims: 'Mesa 84 × 38 × 76 cm · Columna 32 × 22 × 249,5 cm',
-          box: [114, 0, 224, 86, 249.5, 38], labelPos: [156, 162, 240],
-          cam: { yaw: 2.66, pitch: 0.06, dist: 2.55, target: [1.56, 1.25, 2.38] },
-          desc: 'Referencia visual de futuro tocador en la pared opuesta (fuera del alcance del presupuesto actual del armario puente), con router en balda superior y 2 cajones.',
-          upgrade: 'Adapta su madera automáticamente al cambiar entre las 6 paletas.'
         }
       ];
 
@@ -930,8 +921,6 @@
         { id: 'd_enhetB', p1: [446, 30, 141],   p2: [446, 30, 160],    text: '19 cm a puerta' },
         { id: 'd_aisleR', p1: [376, 8, 112],    p2: [430.5, 8, 112],   text: '55 cm pasillo' },
         { id: 'd_walk',   p1: [301, 4, 198],    p2: [301, 4, 262],     text: '62 cm paso pies' },
-        { id: 'd_vanClr', p1: [156, 8, 60],     p2: [156, 8, 226],     text: '166 cm espacio libre' },
-        { id: 'd_vanW',   p1: [116, 86, 226],   p2: [196, 86, 226],    text: '84×38 cm tocador' },
         { id: 'd_brL',    p1: [221, 189.5, 40], p2: [301, 189.5, 40],  text: '80 cm puerta izq.' },
         { id: 'd_brR',    p1: [301, 189.5, 40], p2: [381, 189.5, 40],  text: '80 cm puerta der.' },
         { id: 'd_br110',  p1: [221, 245, 22],   p2: [331, 245, 22],    text: '110 cm interior izq.' },
@@ -1383,55 +1372,12 @@
         drawBox(0, H, 0, 114, 4, 196.3, BASE_COL.ceiling);
       }
 
-      // Opposite 345 cm Wall (shows bare wall + existing 170 cm TV outlets in Empty Room mode; shows Vanity in Design mode!)
-      if (eye[2] < 2.52 || eye[1] > 2.2) {
-        if (eye[2] < 2.52) {
-          drawBox(113.9, 0, 262, 345.2, H, 10, BASE_COL.wall);
-          drawBox(113.9, 0, 261.0, 345.2, 8, 1.0, BASE_COL.whiteDoor);
-          // Existing unused TV outlet cluster dead-center on opposite wall at y = 170 cm!
-          if (state.emptyRoom) {
-            drawBox(274, 166.5, 260.8, 24, 7.2, 1.2, BASE_COL.outlet);
-          }
-        }
-        if (!state.emptyRoom) {
-        const vx = 114.2, vz = 224, vw = 84, vd = 37.5, vTop = 76;
-        const tw = 32, td = 22, tz = 261.5 - td; // 32 × 22 cm floor-to-ceiling corner wood column!
-
-        // 1. Floor-to-ceiling vertical wood corner column (sin LEDs extra!)
-        drawBox(vx, 0, 259.5, tw, H, 2.0, BASE_COL.oak, 2);
-        drawBox(vx, 0, tz, 2.2, H, td, BASE_COL.oak, 2);
-        drawBox(vx, H - 2.2, tz, tw, 2.2, td, BASE_COL.oak, 2);
-
-        // 2. Corner shelves + 2 extended shelves
-        drawBox(vx, 108, tz, tw, 2.2, td, BASE_COL.oak, 2);
-        drawBox(vx, 148, tz, vw, 2.4, td, BASE_COL.oak, 2);
-        drawBox(vx, 178, tz, vw, 2.4, td, BASE_COL.oak, 2);
-        drawBox(vx, 212, tz, tw, 2.2, td, BASE_COL.oak, 2);
-
-        // Router on top shelf
-        drawBox(vx + 5, 214.2, tz + 6, 20, 14, 7.5, [0.95, 0.95, 0.96, 1]);
-        drawBox(vx + 9, 224.5, tz + 5.7, 1.2, 1.2, 0.5, [0.20, 0.82, 0.45, 1], 0, 1);
-
-        // 3. Floating Wood Vanity Desk
-        drawBox(vx + vw - 2.6, 0, vz, 2.6, vTop, vd, BASE_COL.oak, 2);
-        drawBox(vx, vTop - 2.6, vz, vw, 2.6, vd, BASE_COL.oak, 2);
-        drawBox(vx + 2.2, 60, vz + 2, vw - 4.8, 1.8, vd - 2, BASE_COL.oak, 2);
-        drawBox(vx + 2.2, 60, 259.5, vw - 4.8, 14, 2.0, BASE_COL.oak, 2);
-        drawDrawer('van_d1', 'Cajón izq. tocador (joyero)', vx + 2.4, 61.5, vz + 2.0, 39.2, 11.8, 30, -1, true);
-        drawDrawer('van_d2', 'Cajón der. tocador',           vx + 41.8, 61.5, vz + 2.0, 39.2, 11.8, 30, -1, false);
-
-        // 4. Compact tabletop earring mirror + curated perfume/skincare styling!
-        // Standing wood-framed mirror on right side of desk (36 × 42 cm, cleanly below the 148 cm shelf!)
-        drawBox(vx + 44, vTop, 250, 34, 1.5, 8, BASE_COL.oak, 2);          // mirror base stand
-        drawBox(vx + 46, vTop + 1.5, 253, 30, 40, 2.4, BASE_COL.oak, 2);   // slim wood frame
-        drawBox(vx + 47.4, vTop + 2.9, 252.5, 27.2, 37.2, 0.7, [0.85, 0.89, 0.91, 1], 3); // mirror glass
-        // Small perfume bottles & earring tray on desk & shelves
-        drawBox(vx + 12, vTop, vz + 14, 15, 2, 11, BASE_COL.boxCream);
-        drawBox(vx + 10, 110.2, tz + 6, 4.5, 11, 4.5, BASE_COL.dress1);
-        drawBox(vx + 18, 110.2, tz + 8, 5.0, 14, 5.0, BASE_COL.boxCream);
-        drawBox(vx + 48, 150.4, tz + 6, 18, 14, 12, BASE_COL.basket);
-        drawBox(vx + 70, 150.4, tz + 7, 5, 12, 5, P().throwCol);
-        drawBox(vx + 36, 180.4, tz + 7, 14, 16, 10, BASE_COL.boxCream);
+      // Opposite 345 cm Wall (clean bare wall + baseboard; shows existing 170 cm TV outlets in Empty Room mode)
+      if (eye[2] < 2.52) {
+        drawBox(113.9, 0, 262, 345.2, H, 10, BASE_COL.wall);
+        drawBox(113.9, 0, 261.0, 345.2, 8, 1.0, BASE_COL.whiteDoor);
+        if (state.emptyRoom) {
+          drawBox(274, 166.5, 260.8, 24, 7.2, 1.2, BASE_COL.outlet);
         }
       }
 
