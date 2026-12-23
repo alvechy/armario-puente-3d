@@ -129,6 +129,8 @@
             <button id="btn-drawers" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllDrawers()">Cajones</button>
             <button id="btn-hatches" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllHatches()">Tapas cables</button>
             <button id="btn-roomdoors" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllRoomDoors()">Puertas hab.</button>
+            <button id="btn-downlights" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleDownlights()">Focos techo (5): SÍ</button>
+            <button id="btn-bedled" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleBedLed()">LED armario: SÍ</button>
           </div>
         </div>
         <div id="palette-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 text-xs"></div>
@@ -310,6 +312,8 @@
       uniform sampler2D uTexOak;
       uniform vec3 uLedPos;
       uniform float uEmissive;
+      uniform float uDownlights;
+      uniform float uBedLed;
 
       void main() {
         if (uTexMode > 2.5) {
@@ -351,15 +355,16 @@
         float dist = length(toLed);
         float atten = 1.0 / (1.0 + 1.4 * dist + 1.8 * dist * dist);
         float dLed = max(dot(N, normalize(toLed)), 0.0);
-        vec3 warmLed = vec3(1.0, 0.82, 0.52) * atten * (0.45 * dLed + 0.25);
+        vec3 warmLed = vec3(1.0, 0.82, 0.52) * atten * (0.50 * dLed + 0.28) * uBedLed;
 
         float aoY = smoothstep(-0.05, 0.25, vWorldPos.y) * 0.14 + 0.86;
         float aoZ = smoothstep(-0.02, 0.12, vWorldPos.z) * 0.08 + 0.92;
         float ao = aoY * aoZ;
 
-        vec3 ambient = mix(vec3(0.42, 0.41, 0.40), vec3(0.56, 0.57, 0.59), hemi);
-        vec3 sun = vec3(0.48, 0.47, 0.44) * d1;
-        vec3 fill = vec3(0.20, 0.21, 0.23) * d2;
+        float dlScale = mix(0.68, 1.0, uDownlights);
+        vec3 ambient = mix(vec3(0.42, 0.41, 0.40), vec3(0.56, 0.57, 0.59), hemi) * dlScale;
+        vec3 sun = vec3(0.46, 0.45, 0.42) * d1 * mix(0.82, 1.0, uDownlights);
+        vec3 fill = vec3(0.24, 0.24, 0.25) * d2 * uDownlights;
 
         vec3 col = base * (ambient + sun + fill) * ao + base * warmLed;
         vec2 edge = min(vUV, 1.0 - vUV);
@@ -395,7 +400,9 @@
       uTexFloor: gl.getUniformLocation(prog, 'uTexFloor'),
       uTexOak: gl.getUniformLocation(prog, 'uTexOak'),
       uLedPos: gl.getUniformLocation(prog, 'uLedPos'),
-      uEmissive: gl.getUniformLocation(prog, 'uEmissive')
+      uEmissive: gl.getUniformLocation(prog, 'uEmissive'),
+      uDownlights: gl.getUniformLocation(prog, 'uDownlights'),
+      uBedLed: gl.getUniformLocation(prog, 'uBedLed')
     };
 
     const cubeVerts = new Float32Array([
@@ -571,8 +578,8 @@
       measureLocked: false,
       highlightId: null,
       // Individual per-item open targets (0 or 1) and live animated floats!
-      openMap: { room_entry: 1, room_balcony: 0, m5_hatch: 0, m2_hatch: 0 },
-      animMap: { room_entry: 1, room_balcony: 0, m5_hatch: 0, m2_hatch: 0 },
+      openMap: { room_entry: 1, room_balcony: 0, m5_hatch: 0, m2_hatch: 0, sw_downlights: 1, sw_bedled: 1 },
+      animMap: { room_entry: 1, room_balcony: 0, m5_hatch: 0, m2_hatch: 0, sw_downlights: 1, sw_bedled: 1 },
       // Mouse tracking for hover raycast + proximity dimensions
       mouseX: -999,
       mouseY: -999,
@@ -689,6 +696,18 @@
       state.openMap.room_balcony = val;
       syncButtons();
     }
+    function toggleDownlights() {
+      const val = state.openMap.sw_downlights ? 0 : 1;
+      state.openMap.sw_downlights = val;
+      syncButtons();
+      showToast(val ? 'Interruptor entrada (1): 5 focos LED techo ENCENDIDOS' : 'Interruptor entrada (1): 5 focos LED techo APAGADOS');
+    }
+    function toggleBedLed() {
+      const val = state.openMap.sw_bedled ? 0 : 1;
+      state.openMap.sw_bedled = val;
+      syncButtons();
+      showToast(val ? 'Interruptor entrada (2): LED armario sobre cama ENCENDIDO' : 'Interruptor entrada (2): LED armario sobre cama APAGADO');
+    }
 
     function buildPaletteGrid() {
       const grid = document.getElementById('palette-grid');
@@ -717,6 +736,10 @@
       document.getElementById('btn-drawers').classList.toggle('active', ALL_DRAWER_IDS.some(id => state.openMap[id]));
       document.getElementById('btn-hatches').classList.toggle('active', !!(state.openMap.m2_hatch || state.openMap.m5_hatch));
       document.getElementById('btn-roomdoors').classList.toggle('active', !!(state.openMap.room_entry || state.openMap.room_balcony));
+      document.getElementById('btn-downlights').classList.toggle('active', !!state.openMap.sw_downlights);
+      document.getElementById('btn-downlights').textContent = state.openMap.sw_downlights ? 'Focos techo (5): SÍ' : 'Focos techo (5): NO';
+      document.getElementById('btn-bedled').classList.toggle('active', !!state.openMap.sw_bedled);
+      document.getElementById('btn-bedled').textContent = state.openMap.sw_bedled ? 'LED armario: SÍ' : 'LED armario: NO';
 
       Object.keys(PALETTES).forEach(key => {
         const el = document.getElementById('btn-pal-' + key);
@@ -777,6 +800,14 @@
           cam: { yaw: -0.58, pitch: 0.18, dist: 2.75, target: [4.18, 0.85, 0.85] },
           desc: 'Ubicado junto al cristal fijo del balcón: deja 36 cm frente a los cajones de M5, ~19 cm hasta la hoja abatible del balcón y 55 cm de paso lateral.',
           upgrade: 'Con 4 ruedas para moverlo cómodamente a la lavandería.'
+        },
+        {
+          id: 'LIGHTS', tag: 'Luces', title: 'Interruptor Doble Entrada · 5 Focos Techo + LED Armario',
+          dims: 'Tecla 1: 5 downlights (3 pared opuesta + 2 cajón) · Tecla 2: LED cama',
+          box: [110, 102, 204, 8, 16, 14], labelPos: [115, 118, 210],
+          cam: { yaw: 2.35, pitch: -0.06, dist: 2.65, target: [1.85, 1.75, 1.95] },
+          desc: 'El interruptor doble junto a la entrada controla dos circuitos independientes: Tecla 1 enciende los 5 downlights LED de techo (3 alineados hacia el balcón cerca de la pared opuesta + 2 desde la puerta hacia el armario); Tecla 2 controla la tira LED cálida del armario sobre la cama.',
+          upgrade: 'Prueba ambos botones arriba ("Focos techo (5)" y "LED armario") o haz clic directamente en cada tecla del interruptor de entrada en 3D.'
         }
       ];
 
@@ -1306,15 +1337,29 @@
         if (da > 0.5) regHit('room_entry', 'Puerta de entrada', 'room', 8, 0, 115, 16, 204, 82);
         else regHit('room_entry', 'Puerta de entrada', 'room', 12, 0, 194, 81, 204, 8);
         drawBox(105, 0, 196.3, 9, H, 65.7, BASE_COL.wall);
-        // Existing physical room light switch on the short jog wall (Shelly 1PM fallback!) + flush caja de registro above it
-        drawBox(113.8, 108, 210, 0.8, 8.2, 8.2, BASE_COL.outlet);
+        // Interruptor DOBLE en pared corta de entrada (Tecla 1: 5 focos LED techo · Tecla 2: LED armario) + caja de registro superior
+        drawBox(113.8, 107.5, 205.5, 0.8, 8.6, 9.0, BASE_COL.outlet); // marco blanco
+        const dlOn = !!state.openMap.sw_downlights;
+        const blOn = !!state.openMap.sw_bedled;
+        drawBox(114.5, 108.5, 206.3, 0.5, 6.6, 3.4, hoverTint(dlOn ? [0.97, 0.96, 0.91, 1] : [0.85, 0.86, 0.88, 1], 'sw_downlights'));
+        drawBox(114.5, 108.5, 210.3, 0.5, 6.6, 3.4, hoverTint(blOn ? [0.98, 0.92, 0.78, 1] : [0.85, 0.86, 0.88, 1], 'sw_bedled'));
+        regHit('sw_downlights', 'Tecla 1 entrada — 5 focos LED techo', 'light', 112, 107, 205.5, 4, 9.5, 4.4);
+        regHit('sw_bedled',     'Tecla 2 entrada — LED armario sobre cama', 'light', 112, 107, 210.0, 4, 9.5, 4.5);
         drawBox(113.8, 216, 210, 0.4, 14, 16, [0.93, 0.91, 0.88, 1]);
       }
 
-      // Left Ceiling Soffit (114 cm, H=236) + AC Vent at 76 cm
+      // Left Ceiling Soffit (114 cm, H=235) + AC Vent at 76 cm + 2 Downlights (entrada → armario)
       drawBox(0, Hsof, 0, 114, H - Hsof, 196.3, BASE_COL.ceiling);
       drawBox(114, Hsof + 2.5, 76, 1.2, 8.5, 44, BASE_COL.vent);
       for (let i = 0; i < 4; i++) drawBox(115.1, Hsof + 3.6 + i * 2, 78, 0.5, 0.8, 40, BASE_COL.ventSlat);
+      const drawDownlight = (cx, cy, cz) => {
+        const isOn = !!state.openMap.sw_downlights;
+        drawBox(cx - 5.2, cy - 0.5, cz - 5.2, 10.4, 0.6, 10.4, [0.95, 0.95, 0.94, 1]); // aro blanco
+        drawBox(cx - 3.6, cy - 0.7, cz - 3.6, 7.2, 0.5, 7.2, isOn ? [1.0, 0.97, 0.88, 1] : [0.76, 0.78, 0.80, 1], 0, isOn ? 1 : 0);
+      };
+      // 2 focos LED bajo el cajón de 235 cm (desde la puerta de entrada hacia el armario M1a)
+      drawDownlight(57, Hsof, 160);
+      drawDownlight(57, Hsof, 92);
 
       // Right 53 cm Return + 21.1 cm Outward Step + Balcony Window & Clickable Inward Door
       drawBox(438, 0, 0, 34, H, 53, BASE_COL.wall);
@@ -1366,10 +1411,13 @@
         drawBox(ex + 1.2, eh - 6, ez + 1.5, ew - 2.4, 1.6, ed - 3, [0.85, 0.80, 0.73, 1]);
       }
 
-      // Main Ceiling
+      // Main Ceiling + 3 Downlights (hacia el balcón, cerca de la pared opuesta a la cama)
       if (state.showCeiling && eye[1] < 2.48) {
         drawBox(114, H, 0, 345.1, 4, 262, BASE_COL.ceiling);
         drawBox(0, H, 0, 114, 4, 196.3, BASE_COL.ceiling);
+        drawDownlight(158, H, 222);
+        drawDownlight(285, H, 222);
+        drawDownlight(412, H, 222);
       }
 
       // Opposite 345 cm Wall (clean bare wall + baseboard; shows existing 170 cm TV outlets in Empty Room mode)
@@ -1646,8 +1694,9 @@
       // 2 slender oak bookend dividers (x=274 & 327 cm) — prevent book sag & tie cleanly up to the bridge bottom deck!
       drawBox(273.5, shY + 2.2, 1.2, 1.8, 25.8, shD - 1.5, BASE_COL.oak, 2);
       drawBox(326.5, shY + 2.2, 1.2, 1.8, 25.8, shD - 1.5, BASE_COL.oak, 2);
-      // Warm 2700K CRI 90+ recessed LED channel tucked under the bookshelf (washes wall & bed with cozy indirect light!)
-      drawBox(225, shY - 0.7, 13, 152, 0.8, 1.6, BASE_COL.led, 0, 1);
+      // Única tira LED cálida 2700K del armario bajo la librería (controlada por Tecla 2 del interruptor de entrada)
+      const bedLedOn = !!state.openMap.sw_bedled;
+      drawBox(225, shY - 0.7, 13, 152, 0.8, 1.6, bedLedOn ? BASE_COL.led : [0.82, 0.82, 0.80, 1], 0, bedLedOn ? 1 : 0);
 
       // Curated hardcover/paperback books & small decor arranged across the 3 oak book bays!
       const bookCols = [
@@ -1978,7 +2027,11 @@
           state.openMap[hit.id] = next;
           if (hit.type === 'door') state.cutawayDoors = false;
           syncButtons();
-          showToast(`${next ? 'Abierto' : 'Cerrado'}: ${hit.label}`);
+          if (hit.type === 'light') {
+            showToast(`${next ? 'Encendido' : 'Apagado'}: ${hit.label}`);
+          } else {
+            showToast(`${next ? 'Abierto' : 'Cerrado'}: ${hit.label}`);
+          }
         }
       }
     });
@@ -2110,6 +2163,8 @@
 
       const ledX = state.option === 2 ? 2.75 : 3.01;
       gl.uniform3f(loc.uLedPos, ledX, 1.60, 0.16);
+      gl.uniform1f(loc.uDownlights, getAnim('sw_downlights'));
+      gl.uniform1f(loc.uBedLed, state.emptyRoom ? 0.0 : getAnim('sw_bedled'));
 
       hitBoxes = [];
       if (!state.emptyRoom) {
