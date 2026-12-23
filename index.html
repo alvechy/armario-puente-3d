@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Habitación 1 — Interactive 3D Armario Puente Studio</title>
+  <title>Habitación 1 — Visor 3D Interactivo Armario Puente (438 cm)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -101,16 +101,16 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[var(--border)]">
       <div>
         <div class="text-xs font-medium uppercase tracking-wider text-[var(--primary)]">
-          Interactive 3D WebGL Studio · Click Any Door/Drawer · Hold <kbd class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">M</kbd> to Measure
+          Visor 3D Interactivo WebGL · Haz clic en cualquier puerta/cajón · Mantén <kbd class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">M</kbd> para medir
         </div>
         <h1 class="text-lg sm:text-xl font-semibold tracking-tight mt-0.5">
-          Habitación 1 — Custom <em>Armario Puente</em> (438 cm Wall)
+          Habitación 1 — Armario Puente a Medida (Pared 438 cm)
         </h1>
       </div>
       <div class="flex flex-wrap gap-1.5 text-xs text-[var(--muted-foreground)]">
-        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">WASD / Arrows: Walk</span>
-        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">Drag: Look / Orbit · Scroll: Zoom</span>
-        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">Click: Open Door · Hold M: Measure</span>
+        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">WASD / Flechas: Caminar</span>
+        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">Arrastrar: Girar · Rueda: Zoom</span>
+        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">Clic: Abrir · Mantener M: Medir</span>
       </div>
     </div>
 
@@ -119,16 +119,16 @@
       <!-- Row 1: 6 Color & Wood Palette Swatch Cards -->
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-medium text-[var(--muted-foreground)]">Choose Color &amp; Wood Palette (6 Curated Options against your warm oak floor):</span>
+          <span class="font-medium text-[var(--muted-foreground)]">Paleta de colores y madera (6 opciones orientativas sobre el suelo de roble):</span>
           <div class="flex flex-wrap items-center gap-1.5">
             <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden">
-              <button id="btn-door-closed" class="seg-btn px-2.5 py-1 font-medium" onclick="setAllDoors('closed')">Close All</button>
-              <button id="btn-door-swing" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setAllDoors('swing')">Open All</button>
-              <button id="btn-door-cutaway" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setAllDoors('cutaway')">No Doors</button>
+              <button id="btn-door-closed" class="seg-btn px-2.5 py-1 font-medium" onclick="setAllDoors('closed')">Cerrar todo</button>
+              <button id="btn-door-swing" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setAllDoors('swing')">Abrir todo</button>
+              <button id="btn-door-cutaway" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setAllDoors('cutaway')">Sin puertas</button>
             </div>
-            <button id="btn-drawers" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllDrawers()">All Drawers</button>
-            <button id="btn-hatches" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllHatches()">Cable Hatches</button>
-            <button id="btn-roomdoors" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllRoomDoors()">Room Doors</button>
+            <button id="btn-drawers" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllDrawers()">Cajones</button>
+            <button id="btn-hatches" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllHatches()">Tapas cables</button>
+            <button id="btn-roomdoors" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllRoomDoors()">Puertas hab.</button>
           </div>
         </div>
         <div id="palette-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 text-xs"></div>
@@ -137,39 +137,39 @@
       <!-- Row 2: Navigation + Camera Presets + Overlays (Measure [M], Labels, Ceiling) -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="font-medium text-[var(--muted-foreground)] mr-0.5">Nav:</span>
+          <span class="font-medium text-[var(--muted-foreground)] mr-0.5">Cámara:</span>
           <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden mr-1">
-            <button id="btn-nav-orbit" class="seg-btn px-2.5 py-1 font-medium" onclick="setNavMode('orbit')">Orbit</button>
-            <button id="btn-nav-walk" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setNavMode('walk')">Walk Inside (WASD)</button>
+            <button id="btn-nav-orbit" class="seg-btn px-2.5 py-1 font-medium" onclick="setNavMode('orbit')">Orbitar</button>
+            <button id="btn-nav-walk" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setNavMode('walk')">Caminar (WASD)</button>
           </div>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('front')">Front</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('leftSoffit')">Left Mirror</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('rightCorner')">Right &amp; ENHET</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('vanity')">Vanity</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('dollhouse')">Dollhouse</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition font-medium text-[var(--primary)]" onclick="goCam('hatchDetail')">SKOTAT Hatch Close-Up</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('bedView')">Bed</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('front')">Frontal</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('leftSoffit')">Espejo izq.</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('rightCorner')">Der. y ENHET</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('vanity')">Tocador</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('dollhouse')">Planta</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition font-medium text-[var(--primary)]" onclick="goCam('hatchDetail')">Detalle tapa cables</button>
+          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('bedView')">Cama</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="btn-empty-room" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)] font-semibold" onclick="toggleEmptyRoom()">
-            Empty Room (Verify Dims)
+            Habitación vacía (Cotas)
           </button>
           <button id="btn-measure" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)] font-medium" onclick="toggleMeasureLock()">
-            Measure [Hold M]: OFF
+            Medir [Mantener M]: NO
           </button>
           <button id="btn-labels" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)] font-medium" onclick="toggleLabels()">
-            Labels: ON
+            Etiquetas: NO
           </button>
           <button id="btn-ceil" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)]" onclick="toggleCeiling()">
-            Ceiling: Visible
+            Techo: Visible
           </button>
         </div>
       </div>
 
       <!-- Row 4: Interactive Highlight Bar -->
       <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border)] text-xs">
-        <span class="font-medium text-[var(--muted-foreground)] mr-0.5">Highlight:</span>
+        <span class="font-medium text-[var(--muted-foreground)] mr-0.5">Resaltar:</span>
         <div id="highlight-bar" class="flex flex-wrap items-center gap-1.5"></div>
       </div>
     </div>
@@ -195,14 +195,14 @@
           <button onpointerdown="holdKey('s',true)" onpointerup="holdKey('s',false)" onpointerleave="holdKey('s',false)" class="w-8 h-7 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-bold">↓</button>
           <button onpointerdown="holdKey('d',true)" onpointerup="holdKey('d',false)" onpointerleave="holdKey('d',false)" class="w-8 h-7 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-bold">→</button>
         </div>
-        <div class="text-[11px] text-center text-[var(--muted-foreground)] mt-1">WASD · Drag to look</div>
+        <div class="text-[11px] text-center text-[var(--muted-foreground)] mt-1">WASD · Arrastra para mirar</div>
       </div>
       <!-- Subtle Floating HUD -->
       <div id="hud-badge" class="pointer-events-none absolute bottom-3 left-3 px-3 py-1.5 rounded-lg text-xs backdrop-blur-md border border-[var(--border)] bg-[var(--card)]/90 text-[var(--foreground)] shadow-sm">
-        Click any door or drawer to open individually · Hold M to measure nearby walls &amp; clearances
+        Haz clic en cualquier puerta, cajón o tapa · Mantén M para ver medidas
       </div>
       <div id="webgl-error" class="hidden p-6 text-center text-sm text-[var(--error)]">
-        WebGL is not available in this browser context.
+        WebGL no está disponible en este navegador.
       </div>
     </div>
 
@@ -467,92 +467,92 @@
     const PALETTES = {
       sage: {
         num: 1,
-        short: 'Putty-Sage + Oak',
-        sub: 'Natural Oak · Walnut pulls',
-        name: '1 · Putty-Sage + Natural Oak (Walnut pulls)',
+        short: 'Piedra Salvia + Roble',
+        sub: 'Roble natural · Tiradores nogal',
+        name: '1 · Piedra Salvia + Roble Natural (Tiradores nogal)',
         swatches: ['#d6d8cc', '#d4b996', '#7a5236'],
         doorPutty:  [0.83, 0.84, 0.79, 1],
         doorEdge:   [0.76, 0.77, 0.72, 1],
-        wood:       [0.83, 0.72, 0.58, 1], // Warm Natural Oak
+        wood:       [0.83, 0.72, 0.58, 1],
         woodDark:   [0.58, 0.48, 0.36, 1],
-        handle:     [0.48, 0.32, 0.21, 1], // Solid Walnut
+        handle:     [0.48, 0.32, 0.21, 1],
         alcoveWall: [0.37, 0.47, 0.41, 1],
         throwCol:   [0.45, 0.56, 0.48, 1],
         hbLinen:    [0.86, 0.84, 0.79, 1]
       },
       cashmere: {
         num: 2,
-        short: 'Cashmere + Honey Oak',
-        sub: 'Honey Oak · Oak pulls',
-        name: '2 · Cashmere Beige + Honey Oak (Instagram vibe)',
+        short: 'Cachemir + Roble Miel',
+        sub: 'Roble miel · Tiradores roble',
+        name: '2 · Cachemir Beige + Roble Miel',
         swatches: ['#dcd4c8', '#cfa677', '#a67f55'],
-        doorPutty:  [0.86, 0.83, 0.78, 1], // Warm Cashmere Greige
+        doorPutty:  [0.86, 0.83, 0.78, 1],
         doorEdge:   [0.79, 0.76, 0.71, 1],
-        wood:       [0.81, 0.65, 0.47, 1], // Golden Honey Oak
+        wood:       [0.81, 0.65, 0.47, 1],
         woodDark:   [0.55, 0.42, 0.28, 1],
-        handle:     [0.65, 0.50, 0.34, 1], // Matching Oak
+        handle:     [0.65, 0.50, 0.34, 1],
         alcoveWall: [0.82, 0.78, 0.72, 1],
         throwCol:   [0.68, 0.61, 0.53, 1],
         hbLinen:    [0.88, 0.84, 0.78, 1]
       },
       white: {
         num: 3,
-        short: 'Warm White + Ash',
-        sub: 'Pale Nordic Ash · Brass',
-        name: '3 · Warm White + Pale Nordic Ash (Brushed Brass)',
+        short: 'Blanco Cálido + Fresno',
+        sub: 'Fresno nórdico · Latón',
+        name: '3 · Blanco Cálido + Fresno Nórdico (Latón cepillado)',
         swatches: ['#f2f1ed', '#dfd3be', '#c7a357'],
-        doorPutty:  [0.95, 0.95, 0.93, 1], // Matte Warm White
+        doorPutty:  [0.95, 0.95, 0.93, 1],
         doorEdge:   [0.88, 0.88, 0.86, 1],
-        wood:       [0.87, 0.82, 0.73, 1], // Pale Scandinavian Ash
+        wood:       [0.87, 0.82, 0.73, 1],
         woodDark:   [0.64, 0.59, 0.50, 1],
-        handle:     [0.78, 0.64, 0.34, 1], // Brushed Brass
+        handle:     [0.78, 0.64, 0.34, 1],
         alcoveWall: [0.85, 0.82, 0.77, 1],
         throwCol:   [0.54, 0.60, 0.64, 1],
         hbLinen:    [0.91, 0.89, 0.85, 1]
       },
       walnut: {
         num: 4,
-        short: 'Warm Sand + Walnut',
-        sub: 'American Walnut · Bronze',
-        name: '4 · Warm Sand + Rich American Walnut (Boutique Hotel)',
+        short: 'Arena + Nogal',
+        sub: 'Nogal americano · Bronce',
+        name: '4 · Arena Cálido + Nogal Americano',
         swatches: ['#d8cab8', '#7a5136', '#5e4938'],
-        doorPutty:  [0.85, 0.79, 0.72, 1], // Matte Warm Sand
+        doorPutty:  [0.85, 0.79, 0.72, 1],
         doorEdge:   [0.77, 0.71, 0.64, 1],
-        wood:       [0.48, 0.32, 0.21, 1], // Deep American Walnut
+        wood:       [0.48, 0.32, 0.21, 1],
         woodDark:   [0.27, 0.17, 0.11, 1],
-        handle:     [0.42, 0.33, 0.24, 1], // Brushed Bronze
+        handle:     [0.42, 0.33, 0.24, 1],
         alcoveWall: [0.76, 0.71, 0.65, 1],
-        throwCol:   [0.64, 0.44, 0.34, 1], // Warm Terracotta-Rust
+        throwCol:   [0.64, 0.44, 0.34, 1],
         hbLinen:    [0.87, 0.83, 0.78, 1]
       },
       eucalyptus: {
         num: 5,
-        short: 'Eucalyptus + Bleached',
-        sub: 'Bleached Oak · Oak pulls',
-        name: '5 · Soft Eucalyptus + Bleached Oak (Calm Botanical)',
+        short: 'Eucalipto + Roble Claro',
+        sub: 'Roble blanqueado · Roble',
+        name: '5 · Eucalipto Suave + Roble Blanqueado',
         swatches: ['#c3cdc3', '#e2d7c5', '#b89f80'],
-        doorPutty:  [0.76, 0.80, 0.76, 1], // Matte Soft Eucalyptus Green
+        doorPutty:  [0.76, 0.80, 0.76, 1],
         doorEdge:   [0.68, 0.73, 0.68, 1],
-        wood:       [0.89, 0.84, 0.76, 1], // Light Bleached Oak
+        wood:       [0.89, 0.84, 0.76, 1],
         woodDark:   [0.64, 0.59, 0.51, 1],
-        handle:     [0.72, 0.62, 0.49, 1], // Warm Oak / Champagne
+        handle:     [0.72, 0.62, 0.49, 1],
         alcoveWall: [0.64, 0.70, 0.64, 1],
-        throwCol:   [0.46, 0.53, 0.44, 1], // Olive Throw
+        throwCol:   [0.46, 0.53, 0.44, 1],
         hbLinen:    [0.90, 0.88, 0.84, 1]
       },
       smoked: {
         num: 6,
-        short: 'Taupe + Smoked Oak',
-        sub: 'Smoked Oak · Matte Black',
-        name: '6 · Warm Taupe + Dark Smoked Oak (Architectural)',
+        short: 'Topo + Roble Ahumado',
+        sub: 'Roble ahumado · Negro mate',
+        name: '6 · Topo Cálido + Roble Ahumado',
         swatches: ['#b9b1a7', '#5c4738', '#222426'],
-        doorPutty:  [0.73, 0.69, 0.65, 1], // Matte Warm Taupe-Greige
+        doorPutty:  [0.73, 0.69, 0.65, 1],
         doorEdge:   [0.65, 0.61, 0.57, 1],
-        wood:       [0.37, 0.29, 0.23, 1], // Dark Smoked Oak
+        wood:       [0.37, 0.29, 0.23, 1],
         woodDark:   [0.20, 0.15, 0.12, 1],
-        handle:     [0.14, 0.15, 0.16, 1], // Matte Black
+        handle:     [0.14, 0.15, 0.16, 1],
         alcoveWall: [0.64, 0.60, 0.56, 1],
-        throwCol:   [0.38, 0.37, 0.36, 1], // Charcoal-Taupe Throw
+        throwCol:   [0.38, 0.37, 0.36, 1],
         hbLinen:    [0.85, 0.83, 0.80, 1]
       }
     };
@@ -627,9 +627,9 @@
       state.goalCam = null;
       if (mode === 'walk') {
         state.showCeiling = true;
-        showToast('Walk Mode: WASD / Arrows to walk · Drag to look 360° · Q/E height · Hold M to measure');
+        showToast('Modo Caminar: WASD / Flechas para moverte · Arrastra para mirar 360° · Q/E altura · Mantén M para medir');
       } else {
-        showToast('Orbit Mode: Drag to orbit · Scroll to zoom · WASD to pan');
+        showToast('Modo Orbitar: Arrastra para girar · Rueda para zoom · WASD para desplazar');
       }
       syncButtons();
     }
@@ -641,7 +641,7 @@
       if (name === 'hatchDetail') { state.openMap.m5_hatch = 1; }
       syncButtons();
     }
-    function setPalette(p) { state.palette = p; syncButtons(); showToast(`Palette: ${PALETTES[p].name}`); }
+    function setPalette(p) { state.palette = p; syncButtons(); showToast(`Paleta: ${PALETTES[p].name}`); }
     function toggleCeiling() { state.showCeiling = !state.showCeiling; syncButtons(); }
     function toggleLabels() { state.showLabels = !state.showLabels; syncButtons(); }
     function toggleMeasureLock() { state.measureLocked = !state.measureLocked; syncButtons(); }
@@ -652,8 +652,8 @@
       syncButtons();
       updateInfoStrip();
       showToast(state.emptyRoom
-        ? 'Empty Room Audit: All furniture hidden · Verify walls, soffit, corners & existing plugs!'
-        : 'Wardrobe Design Restored · Compare all 6 palettes!');
+        ? 'Habitación vacía: Todo el mobiliario oculto · Verifica paredes, cajón A/C, esquinas y enchufes'
+        : 'Diseño de armario restaurado · Compara las 6 paletas');
     }
     function toggleAllHatches() {
       const anyOpen = state.openMap.m2_hatch || state.openMap.m5_hatch;
@@ -661,10 +661,10 @@
       state.openMap.m2_hatch = val;
       state.openMap.m5_hatch = val;
       syncButtons();
-      showToast(val ? 'Flipped open both Oak Cable Hatches' : 'Closed both Oak Cable Hatches flush');
+      showToast(val ? 'Tapas ocultacables de mesitas abiertas' : 'Tapas ocultacables de mesitas cerradas');
     }
 
-    const ALL_DOOR_IDS = ['m1a_bifold', 'm1b_door', 'm2_upper', 'm5_upper', 'br_single'];
+    const ALL_DOOR_IDS = ['m1a_bifold', 'm1b_door', 'm2_upper', 'm5_upper', 'br_110', 'br_50'];
     const ALL_DRAWER_IDS = ['m1b_d1', 'm1b_d2', 'm1b_d3', 'm2_d1', 'm2_d2', 'm2_d3', 'm5_d1', 'm5_d2', 'm5_d3', 'van_d1', 'van_d2'];
 
     function setAllDoors(mode) {
@@ -699,9 +699,9 @@
           <div class="flex items-center justify-between gap-1.5">
             <span class="font-semibold truncate">${p.num} · ${p.short}</span>
             <span class="flex items-center gap-0.5 shrink-0">
-              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[0]}" title="Doors"></span>
-              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[1]}" title="Wood"></span>
-              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[2]}" title="Handles"></span>
+              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[0]}" title="Frentes"></span>
+              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[1]}" title="Madera"></span>
+              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[2]}" title="Tiradores"></span>
             </span>
           </div>
           <span class="text-[11px] text-[var(--muted-foreground)] truncate">${p.sub}</span>
@@ -729,21 +729,21 @@
 
       const meas = isMeasureActive();
       document.getElementById('btn-empty-room').classList.toggle('active', state.emptyRoom);
-      document.getElementById('btn-empty-room').textContent = state.emptyRoom ? 'Empty Room: ON (Click for Wardrobe)' : 'Empty Room (Verify Dims)';
+      document.getElementById('btn-empty-room').textContent = state.emptyRoom ? 'Habitación vacía: SÍ (Ver armario)' : 'Habitación vacía (Cotas)';
       document.getElementById('btn-measure').classList.toggle('active', meas);
-      document.getElementById('btn-measure').textContent = meas ? 'Measure [M]: ON' : 'Measure [Hold M]: OFF';
+      document.getElementById('btn-measure').textContent = meas ? 'Medir [M]: SÍ' : 'Medir [Mantener M]: NO';
       document.getElementById('btn-labels').classList.toggle('active', state.showLabels);
-      document.getElementById('btn-labels').textContent = state.showLabels ? 'Labels: ON' : 'Labels: OFF';
+      document.getElementById('btn-labels').textContent = state.showLabels ? 'Etiquetas: SÍ' : 'Etiquetas: NO';
       document.getElementById('btn-ceil').classList.toggle('active', !state.showCeiling);
-      document.getElementById('btn-ceil').textContent = state.showCeiling ? 'Ceiling: Visible' : 'Ceiling: Cutaway';
+      document.getElementById('btn-ceil').textContent = state.showCeiling ? 'Techo: Visible' : 'Techo: Oculto';
       document.getElementById('btn-nav-orbit').classList.toggle('active', state.navMode === 'orbit');
       document.getElementById('btn-nav-walk').classList.toggle('active', state.navMode === 'walk');
       document.getElementById('walk-pad').classList.toggle('hidden', state.navMode !== 'walk');
       document.getElementById('hud-badge').textContent = state.emptyRoom
-        ? 'Empty Room Verification · Zero furniture · Hover near any wall/plug to highlight exact cm · Click "Empty Room" to restore Wardrobe'
+        ? 'Verificación de habitación vacía · Sin muebles · Pasa el cursor por paredes/enchufes para ver cotas · Pulsa "Habitación vacía" para volver al armario'
         : state.navMode === 'walk'
-          ? 'Walk Mode (168 cm eye height) · WASD/Arrows to walk · Drag to look 360° · Hold M near any wall to measure'
-          : 'Final Stacked Design · Click any door, drawer, or cable hatch · Hold M to measure';
+          ? 'Modo Caminar (altura ojos 168 cm) · WASD/Flechas para moverte · Arrastra para mirar 360° · Mantén M para medir'
+          : 'Diseño actual · Haz clic en cualquier puerta, cajón o tapa · Mantén M para medir';
     }
 
     // =========================================================================
@@ -756,36 +756,36 @@
 
       const commonRoomZones = [
         {
-          id: 'AC', tag: 'AC Vent', title: 'AC Duct Soffit & Vent Grille',
-          dims: '114 cm soffit · H=235 · Vent at 76 cm',
+          id: 'AC', tag: 'Rejilla A/C', title: 'Cajón de Techo y Rejilla de A/C',
+          dims: 'Cajón 114 cm · H=235 cm · Rejilla a 76 cm',
           box: [110, 235, 74, 8, 14.5, 48], labelPos: [115, 242, 98],
           cam: { yaw: 0.65, pitch: -0.02, dist: 2.55, target: [1.05, 2.05, 0.78] },
-          desc: 'The 14.5 cm dropped ceiling ends at x = 114 cm (H = 235 cm). Keeping M1a ≤ 60 cm deep leaves 16 cm of clear airflow before the AC vent at 76 cm.',
-          upgrade: 'No changes needed—alignment at x = 114 cm makes the ceiling step look completely intentional.'
+          desc: 'El falso techo de 14,5 cm termina en x = 114 cm (H = 235 cm). Con M1a/M1b de fondo ≤ 60 cm quedan 16 cm libres hasta la rejilla de A/C a 76 cm.',
+          upgrade: 'La alineación exacta en x = 114 cm integra el escalón del techo de forma limpia y natural.'
         },
         {
-          id: 'MIRROR', tag: 'Mirror', title: 'Left Wall Full-Length Mirror',
-          dims: '45 × 180 × 2 cm (z = 63.5 → 108.5 cm)',
+          id: 'MIRROR', tag: 'Espejo', title: 'Espejo de Cuerpo Entero (Pared Izq.)',
+          dims: '45 × 180 × 2 cm (z = 63,5 → 108,5 cm)',
           box: [0, 22, 63.5, 4, 180, 45], labelPos: [6, 145, 86],
           cam: { yaw: 1.08, pitch: 0.12, dist: 2.75, target: [0.35, 1.15, 1.02] },
-          desc: 'Fits cleanly between M1a (z=60) and the open bedroom door (z≈115) with a small floor doorstop. Faces the balcony window for natural front lighting!',
-          upgrade: 'Zero door clash because M1a uses the right-folding Hettich WingLine L bi-fold door.'
+          desc: 'Encaja entre M1a (z=60) y la puerta de entrada abierta (z≈115) con un tope de suelo. Recibe luz natural directa del balcón.',
+          upgrade: 'Cero colisión porque M1a pliega hacia la derecha con Hettich WingLine L.'
         },
         {
-          id: 'ENHET', tag: 'ENHET', title: 'IKEA ENHET Laundry Cart (80 L)',
+          id: 'ENHET', tag: 'ENHET', title: 'Cesto Ropa IKEA ENHET (80 L)',
           dims: '28 × 55 × 79 cm (z = 86 → 141 cm)',
           box: [430.5, 0, 86, 28, 79, 55], labelPos: [444, 86, 113],
           cam: { yaw: -0.58, pitch: 0.18, dist: 2.75, target: [4.18, 0.85, 0.85] },
-          desc: 'Parked along the fixed balcony glass pane: leaves 36 cm clear in front of M5 drawers, ~19 cm clear of the inward balcony door, and 55 cm bedside walkway.',
-          upgrade: 'Rolls straight out to the lavandería on its 4 castors on laundry day.'
+          desc: 'Ubicado junto al cristal fijo del balcón: deja 36 cm frente a los cajones de M5, ~19 cm hasta la hoja abatible del balcón y 55 cm de paso lateral.',
+          upgrade: 'Con 4 ruedas para moverlo cómodamente a la lavandería.'
         },
         {
-          id: 'VANITY', tag: 'Vanity', title: "Wife's Vanity Desk + Corner Tower & Router",
-          dims: '84 × 38 × 76 cm Desk · 32 × 22 × 249.5 cm Corner Tower',
+          id: 'VANITY', tag: 'Tocador', title: 'Rincón Tocador + Estantería (Fase futura)',
+          dims: 'Mesa 84 × 38 × 76 cm · Columna 32 × 22 × 249,5 cm',
           box: [114, 0, 224, 86, 249.5, 38], labelPos: [156, 162, 240],
           cam: { yaw: 2.66, pitch: 0.06, dist: 2.55, target: [1.56, 1.25, 2.38] },
-          desc: 'Floor-to-ceiling wood corner tower with warm under-shelf LEDs, router resting cleanly on the top shelf (y=212 cm), two extended cantilevered shelves, floating desk with 2 clickable side-by-side drawers + open knee space, and tabletop earring mirror.',
-          upgrade: 'Matches your active wood palette automatically across all 6 color & wood options!'
+          desc: 'Referencia visual de futuro tocador en la pared opuesta (fuera del alcance del presupuesto actual del armario puente), con router en balda superior y 2 cajones.',
+          upgrade: 'Adapta su madera automáticamente al cambiar entre las 6 paletas.'
         }
       ];
 
@@ -837,60 +837,60 @@
 
       return [
         {
-          id: 'M1a', tag: 'M1a', title: 'M1a · Double-Level Hanging (WingLine L + Lift Rail)',
-          dims: '112 × 236 × 60 cm (x = 2 → 114 cm)',
-          box: [2, 0, 0, 112, 236, 60], labelPos: [58, 130, 62],
+          id: 'M1a', tag: 'M1a', title: 'M1a · Colgado Doble Nivel (WingLine L + Barra Abatible)',
+          dims: '112 × 235 × 60 cm (x = 2 → 114 cm)',
+          box: [2, 0, 0, 112, 235, 60], labelPos: [58, 130, 62],
           cam: { yaw: 0.48, pitch: 0.12, dist: 3.15, target: [0.82, 1.25, 0.65] },
-          desc: '~216 cm of 2-level hanging tucked under the 236 cm soffit with right-folding Hettich WingLine L door, automatic interior LED strip, and a pull-down upper rail (barra abatible)!',
-          upgrade: 'Included! Open M1a in 3D, then click the upper hanging rail wand to pull the shirt bar smoothly down to chest height.'
+          desc: 'Dos barras de colgado (~216 cm útiles) bajo el cajón de 235 cm con puerta plegable Hettich WingLine L hacia la derecha y barra superior abatible (sin LEDs interiores).',
+          upgrade: 'Abre M1a en 3D y haz clic en la barra superior para bajarla cómodamente hasta el pecho.'
         },
         {
-          id: 'M1b', tag: 'M1b', title: 'M1b · Tall Dresses + 3 Bottom Drawers',
-          dims: '52 × 249.5 × 60 cm (x = 114 → 166 cm)',
+          id: 'M1b', tag: 'M1b', title: 'M1b · Puerta Alta Completa (Vestidos + 3 Cajones Interiores)',
+          dims: '52 × 249,5 × 60 cm (x = 114 → 166 cm)',
           box: [114, 0, 0, 52, 249.5, 60], labelPos: [140, 130, 62],
           cam: { yaw: 0.25, pitch: 0.10, dist: 3.15, target: [1.45, 1.25, 0.55] },
-          desc: '3 external drawers (3 × 15.5 cm, 8→54.5 cm) aligned with M2/M5 + ~143 cm tall dress hanging with automatic interior LED + top baskets. Hinged RIGHT to clear the soffit.',
-          upgrade: 'Included! Automatic vertical LED illuminates dresses when M1b opens.'
+          desc: 'Una sola puerta de altura completa (8 → 249,5 cm, bisagra derecha para salvar el cajón A/C) con 3 cajones interiores detrás de la puerta, barra alta de vestidos (~143 cm caída) y altillo superior.',
+          upgrade: 'Haz clic en la puerta de M1b para abrirla y luego haz clic en los 3 cajones interiores.'
         },
         {
-          id: 'M2', tag: 'M2', title: 'M2 · Side A Stacked Column (Flip-Up Hatch + Shelves)',
-          dims: '55 × 249.5 × 50 cm (x = 166 → 221 cm)',
+          id: 'M2', tag: 'M2', title: 'M2 · Columna Mesita Izquierda (Tapa Cables + 4 Baldas)',
+          dims: '55 × 249,5 × 50 cm (x = 166 → 221 cm)',
           box: [166, 0, 0, 55, 249.5, 50], labelPos: [193.5, 130, 52],
           cam: { yaw: 0.12, pitch: 0.12, dist: 2.95, target: [2.05, 1.15, 0.55] },
-          desc: '3 oak-divided drawers + uninterrupted warm oak cubby (zero wall switches!) with Flip-Up Cable Hatch + IKEA BILRESA remote + 4 adjustable warm-oak shelves above (no pull-out trays).',
-          upgrade: 'Click the rear oak hatch to flip it open, or click the upper door to inspect the clean adjustable shelves.'
+          desc: '3 cajones inferiores con separadores de roble + cubículo abierto en L hacia la cama (sin interruptores ni LED interior) con tapa abatible ocultacables + 4 baldas regulables arriba.',
+          upgrade: 'Haz clic en la tapa trasera de roble para abrir la bandeja ocultacables, o abre la puerta superior.'
         },
         {
-          id: 'BRIDGE', tag: 'Bridge', title: 'Single-Door Open Bridge (AVENTOS HK top)',
-          dims: '160 × 60 × 38 cm (y = 189.5 → 249.5 cm)',
+          id: 'BRIDGE', tag: 'Puente', title: 'Puente en 2 Secciones (110 cm + 50 cm · 2 Puertas)',
+          dims: '160 × 60 × 38 cm (110 cm elevable + 50 cm abatible)',
           box: [221, 189.5, 0, 160, 60, 38], labelPos: [301, 222, 40],
           cam: { yaw: 0.0, pitch: 0.04, dist: 3.45, target: [3.01, 1.85, 0.45] },
-          desc: 'One monolithic 160 × 60 cm Blum AVENTOS HK top lift-up door (75° ceiling angle stop) opening a 100% open 155 × 54 cm box—zero horizontal or vertical dividers! Concealed 30×40 mm steel tube in bottom deck keeps 0 kg on pladur.',
-          upgrade: 'Click the monolithic 160 × 60 cm bridge front directly in 3D to lift it open!'
+          desc: 'Dividido en 2 huecos independientes con separador estructural en x = 331 cm: módulo izq. de 110 cm con puerta elevable (Blum AVENTOS HK top, tope 75°) y módulo der. de 50 cm con puerta abatible independiente (0 kg sobre pladur).',
+          upgrade: 'Haz clic de forma independiente en el módulo de 110 cm (elevable) o en el de 50 cm (abatible derecha).'
         },
         {
-          id: 'BOOKSHELF', tag: 'Bookshelf', title: 'Recessed Under-Bridge Oak Bookshelf',
-          dims: '160 × 28 × 20 cm (y = 161.5 → 189.5 cm · 26 cm clear)',
+          id: 'BOOKSHELF', tag: 'Librería', title: 'Librería Roble Retranqueada + Único LED 2700K',
+          dims: '160 × 28 × 20 cm (h = 161,5 → 189,5 cm · 26 cm libres)',
           box: [221, 161.5, 0, 160, 28, 20], labelPos: [301, 175, 22],
           cam: { yaw: 0.0, pitch: 0.02, dist: 3.10, target: [3.01, 1.68, 0.40] },
-          desc: 'Shallow 20 cm deep open warm-oak bookshelf recessed 18 cm behind the bridge face—sits cleanly behind your pillows with zero head bumps. Divided by 2 slender oak bookends bolted into M2/M5 gables, with warm 2700K LED tucked underneath.',
-          upgrade: 'Fits tall hardcovers (~26 cm clear) while keeping the 38 cm main bridge at 189.5 cm (well above 183 cm standing height).'
+          desc: 'Balda abierta poco profunda (20 cm, retranqueada 18 cm tras el puente) para quedar detrás de las almohadas sin golpes. Incluye 2 divisores de roble y la única tira LED cálida 2700K del armario bajo su base.',
+          upgrade: 'Único punto de iluminación LED del conjunto: luz indirecta cálida sobre la cama con coste contenido.'
         },
         {
-          id: 'M4', tag: 'Bed', title: 'M4 · Open Bed Alcove (150 × 190 cm Bed)',
-          dims: '160 cm wide · 161.5 cm to shelf / 189.5 cm to bridge',
+          id: 'M4', tag: 'Cama', title: 'M4 · Hueco Cama Abierto (Cama 150 × 190 cm)',
+          dims: '160 cm ancho · 161,5 cm a librería / 189,5 cm a puente',
           box: [221, 0, 0, 160, 161.5, 198], labelPos: [301, 112, 22],
           cam: { yaw: -0.05, pitch: 0.14, dist: 3.45, target: [3.01, 0.95, 0.85] },
-          desc: '150×190 bed sits flush against your existing room wall (no headboard, no custom paint!) bathed in warm 2700K LED glow from beneath the oak bookshelf—preserving a full ~62 cm foot walkway.',
-          upgrade: 'Switch across all 6 palettes at the top to see how each wardrobe door & wood combo looks against your existing walls and oak floor.'
+          desc: 'Cama actual de 150×190 pegada a la pared existente (sin cabecero y manteniendo el rodapié de 8 cm), iluminada por el LED cálido bajo la librería y conservando ~62 cm de paso a los pies.',
+          upgrade: 'Prueba las 6 paletas superiores para comparar cómo combinan sobre la pared actual y el suelo de roble.'
         },
         {
-          id: 'M5', tag: 'M5', title: 'M5 · Side B Stacked Column (Flip-Up Hatch + Shelves)',
-          dims: '55 × 249.5 × 50 cm (x = 381 → 436 cm)',
+          id: 'M5', tag: 'M5', title: 'M5 · Columna Mesita Derecha (Tapa Cables + 4 Baldas)',
+          dims: '55 × 249,5 × 50 cm (x = 381 → 436 cm)',
           box: [381, 0, 0, 55, 249.5, 50], labelPos: [408.5, 130, 52],
           cam: { yaw: -0.52, pitch: 0.14, dist: 2.85, target: [4.08, 1.15, 0.60] },
-          desc: 'Exact mirror of M2 sitting inside the 53 cm right return wall: 3 oak-divided drawers, uninterrupted warm oak cubby (zero wall switches!) with Flip-Up Cable Hatch + BILRESA remote, and 4 clean adjustable oak shelves above.',
-          upgrade: 'Click "SKOTAT Hatch Close-Up" or click the rear oak hatch directly to inspect the hidden Schuko outlets inside.'
+          desc: 'Espejo exacto de M2 recogido dentro de la mocheta derecha de 53 cm: 3 cajones con separadores, cubículo abierto en L hacia la cama con tapa ocultacables (sin interruptores ni LED) y 4 baldas arriba.',
+          upgrade: 'Pulsa "Detalle tapa cables" o haz clic en la tapa trasera para inspeccionar el cajón de enchufes.'
         },
         ...commonRoomZones
       ];
@@ -900,42 +900,42 @@
     function getDimensions() {
       if (state.emptyRoom) {
         return [
-          { id: 'r_wall',    p1: [0, 247, 2],      p2: [438, 247, 2],     text: '438 cm headboard wall' },
-          { id: 'r_opp',     p1: [113.9, 12, 260], p2: [459.1, 12, 260],  text: '345.2 cm opposite wall' },
-          { id: 'r_left',    p1: [2, 12, 0],       p2: [2, 12, 196.3],    text: '196.3 cm left wall' },
-          { id: 'r_entry',   p1: [0, 12, 195],     p2: [113.9, 12, 195],  text: '113.9 cm entry wall' },
-          { id: 'r_jog',     p1: [115, 12, 196.3], p2: [115, 12, 262],    text: '65.7 cm jog' },
-          { id: 'r_depth',   p1: [280, 3, 0],      p2: [280, 3, 262],     text: '262 cm room depth' },
-          { id: 'r_ceil',    p1: [260, 0, 2],      p2: [260, 249.5, 2],   text: '249.5 cm ceiling H' },
-          { id: 'r_sofH',    p1: [55, 0, 2],       p2: [55, 235, 2],      text: '235 cm soffit H' },
-          { id: 'r_sofW',    p1: [0, 235, 2],      p2: [114, 235, 2],     text: '114 cm soffit W' },
-          { id: 'r_ac76',    p1: [114, 237, 0],    p2: [114, 237, 76],    text: '76 cm to AC vent' },
-          { id: 'r_ret53',   p1: [437, 12, 0],     p2: [437, 12, 53],     text: '53 cm right return' },
-          { id: 'r_step21',  p1: [438, 12, 53],    p2: [459.1, 12, 53],   text: '21.1 cm outward step' },
-          { id: 'r_balc',    p1: [457, 12, 53],    p2: [457, 12, 262],    text: '209 cm balcony wall' },
-          { id: 'r_plugL',   p1: [0, 70, 3],       p2: [148, 70, 3],      text: '148 cm left plug (22.5W · H=70)' },
-          { id: 'r_plugR',   p1: [410, 70, 3],     p2: [438, 70, 3],      text: '28 cm right plug (22.5W · H=70)' },
-          { id: 'r_tv170',   p1: [286, 0, 259],    p2: [286, 170, 259],   text: '170 cm TV outlets' }
+          { id: 'r_wall',    p1: [0, 247, 2],      p2: [438, 247, 2],     text: '438 cm pared cabecero' },
+          { id: 'r_opp',     p1: [113.9, 12, 260], p2: [459.1, 12, 260],  text: '345,2 cm pared opuesta' },
+          { id: 'r_left',    p1: [2, 12, 0],       p2: [2, 12, 196.3],    text: '196,3 cm pared izq.' },
+          { id: 'r_entry',   p1: [0, 12, 195],     p2: [113.9, 12, 195],  text: '113,9 cm pared entrada' },
+          { id: 'r_jog',     p1: [115, 12, 196.3], p2: [115, 12, 262],    text: '65,7 cm quiebro' },
+          { id: 'r_depth',   p1: [280, 3, 0],      p2: [280, 3, 262],     text: '262 cm fondo hab.' },
+          { id: 'r_ceil',    p1: [260, 0, 2],      p2: [260, 249.5, 2],   text: '249,5 cm techo H' },
+          { id: 'r_sofH',    p1: [55, 0, 2],       p2: [55, 235, 2],      text: '235 cm cajón A/C H' },
+          { id: 'r_sofW',    p1: [0, 235, 2],      p2: [114, 235, 2],     text: '114 cm ancho cajón' },
+          { id: 'r_ac76',    p1: [114, 237, 0],    p2: [114, 237, 76],    text: '76 cm a rejilla A/C' },
+          { id: 'r_ret53',   p1: [437, 12, 0],     p2: [437, 12, 53],     text: '53 cm mocheta der.' },
+          { id: 'r_step21',  p1: [438, 12, 53],    p2: [459.1, 12, 53],   text: '21,1 cm escalón ext.' },
+          { id: 'r_balc',    p1: [457, 12, 53],    p2: [457, 12, 262],    text: '209 cm ventanal balcón' },
+          { id: 'r_plugL',   p1: [0, 70, 3],       p2: [148, 70, 3],      text: '148 cm caja izq. (22,5 · H=70)' },
+          { id: 'r_plugR',   p1: [410, 70, 3],     p2: [438, 70, 3],      text: '28 cm caja der. (22,5 · H=70)' },
+          { id: 'r_tv170',   p1: [286, 0, 259],    p2: [286, 170, 259],   text: '170 cm tomas TV' }
         ];
       }
-      const isOpt2 = state.option === 2;
       return [
-        { id: 'd_wall',   p1: [0, 248, 3],     p2: [438, 248, 3],   text: '438 cm wall' },
-        { id: 'd_soffit', p1: [0, 235, 62],    p2: [114, 235, 62],  text: '114 cm soffit (H=235)' },
-        { id: 'd_ceil',   p1: [118, 0, 62],    p2: [118, 249.5, 62],text: '249.5 cm H' },
-        { id: 'd_ac',     p1: [114, 237, 60],  p2: [114, 237, 76],  text: '16 cm AC clear' },
-        { id: 'd_mir',    p1: [3, 18, 60],     p2: [3, 18, 114],    text: '54 cm mirror bay' },
-        { id: 'd_ret53',  p1: [438, 5, 0],     p2: [438, 5, 53],    text: '53 cm return' },
-        { id: 'd_step21', p1: [438, 15, 53],   p2: [459.1, 15, 53], text: '21.1 cm step' },
-        { id: 'd_enhetD', p1: [432, 30, 50],   p2: [432, 30, 86],   text: '36 cm drawer gap' },
-        { id: 'd_enhetB', p1: [446, 30, 141],  p2: [446, 30, 160],  text: '19 cm to door' },
-        { id: 'd_aisleR', p1: [376, 8, 112],   p2: [430.5, 8, 112], text: '55 cm aisle' },
-        { id: 'd_walk',   p1: [301, 4, 198],   p2: [301, 4, 262],   text: '62 cm walkway' },
-        { id: 'd_vanClr', p1: [156, 8, 60],    p2: [156, 8, 226],   text: '166 cm open floor' },
-        { id: 'd_vanW',   p1: [116, 86, 226],  p2: [196, 86, 226],  text: '84×38 cm vanity' },
-        { id: 'd_bridge', p1: [221, 189.5, 40], p2: [381, 189.5, 40], text: '160 × 60 cm Single Door' },
-        { id: 'd_shelf',  p1: [221, 161.5, 22], p2: [381, 161.5, 22], text: '161.5 cm bookshelf (20 cm D)' },
-        { id: 'd_m1a',    p1: [2, 6, 62],      p2: [114, 6, 62],    text: '112 cm M1a' }
+        { id: 'd_wall',   p1: [0, 248, 3],      p2: [438, 248, 3],     text: '438 cm pared' },
+        { id: 'd_soffit', p1: [0, 235, 62],     p2: [114, 235, 62],    text: '114 cm cajón (H=235)' },
+        { id: 'd_ceil',   p1: [118, 0, 62],     p2: [118, 249.5, 62],  text: '249,5 cm H' },
+        { id: 'd_ac',     p1: [114, 237, 60],   p2: [114, 237, 76],    text: '16 cm libres A/C' },
+        { id: 'd_mir',    p1: [3, 18, 60],      p2: [3, 18, 114],      text: '54 cm hueco espejo' },
+        { id: 'd_ret53',  p1: [438, 5, 0],      p2: [438, 5, 53],      text: '53 cm mocheta' },
+        { id: 'd_step21', p1: [438, 15, 53],    p2: [459.1, 15, 53],   text: '21,1 cm escalón' },
+        { id: 'd_enhetD', p1: [432, 30, 50],    p2: [432, 30, 86],     text: '36 cm paso cajón' },
+        { id: 'd_enhetB', p1: [446, 30, 141],   p2: [446, 30, 160],    text: '19 cm a puerta' },
+        { id: 'd_aisleR', p1: [376, 8, 112],    p2: [430.5, 8, 112],   text: '55 cm pasillo' },
+        { id: 'd_walk',   p1: [301, 4, 198],    p2: [301, 4, 262],     text: '62 cm paso pies' },
+        { id: 'd_vanClr', p1: [156, 8, 60],     p2: [156, 8, 226],     text: '166 cm espacio libre' },
+        { id: 'd_vanW',   p1: [116, 86, 226],   p2: [196, 86, 226],    text: '84×38 cm tocador' },
+        { id: 'd_br110',  p1: [221, 189.5, 40], p2: [331, 189.5, 40],  text: '110 × 60 cm elevable' },
+        { id: 'd_br50',   p1: [331, 189.5, 40], p2: [381, 189.5, 40],  text: '50 × 60 cm abatible' },
+        { id: 'd_shelf',  p1: [221, 161.5, 22], p2: [381, 161.5, 22],  text: '161,5 cm librería (F=20)' },
+        { id: 'd_m1a',    p1: [2, 6, 62],       p2: [114, 6, 62],      text: '112 cm M1a' }
       ];
     }
 
@@ -956,7 +956,7 @@
     function buildHighlightUI() {
       const zones = getHighlightZones();
       const bar = document.getElementById('highlight-bar');
-      bar.innerHTML = `<button class="hl-pill px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] font-medium ${!state.highlightId ? 'active' : ''}" onclick="selectHighlight(null, false)">All</button>` +
+      bar.innerHTML = `<button class="hl-pill px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] font-medium ${!state.highlightId ? 'active' : ''}" onclick="selectHighlight(null, false)">Todo</button>` +
         zones.map(z => `<button data-hl="${z.id}" class="hl-pill px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] font-medium" onclick="selectHighlight('${z.id}', true)">${z.tag}</button>`).join('');
 
       document.getElementById('labels-layer').innerHTML = zones.map(z =>
@@ -1000,7 +1000,7 @@
           </div>
           <p class="text-[var(--muted-foreground)] leading-relaxed">${active.desc}</p>
           <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2 leading-relaxed">
-            <span class="font-semibold text-[var(--primary)]">Upgrade idea:</span> ${active.upgrade}
+            <span class="font-semibold text-[var(--primary)]">Detalle:</span> ${active.upgrade}
           </div>
         `;
       }
@@ -1008,13 +1008,13 @@
 
     function updateInfoStrip() {
       const cards = state.emptyRoom ? [
-        ['Walls & Ceiling (Bare Room)', 'Headboard 438 cm · Opposite 345.2 cm · Left 196.3 cm · Entry 113.9 cm · Jog 65.7 cm · Depth 262 cm · Ceiling 249.5 cm / Soffit 235 cm (114 cm W, AC vent at 76 cm).'],
-        ['Right Corner & Baseboard', '53 cm right return → 21.1 cm outward step → 209 cm balcony wall (fixed pane near headboard, inward door near opposite wall) + continuous 1 × 8 cm white baseboards.'],
-        ['Existing Electrical Boxes', 'Left 3-gang: 148 cm from left (22.5 W, H=70) · Right 3-gang: 28 cm from right (22.5 W, H=70) + lower RJ45 · Entry switch + caja de registro on jog wall · TV outlets on opposite wall (H=170).']
+        ['Paredes y Techo (Habitación Vacía)', 'Cabecero 438 cm · Opuesta 345,2 cm · Izquierda 196,3 cm · Entrada 113,9 cm · Quiebro 65,7 cm · Fondo 262 cm · Techo 249,5 cm / Cajón A/C 235 cm (114 cm ancho, rejilla a 76 cm).'],
+        ['Esquina Balcón y Rodapié', 'Mocheta derecha 53 cm → escalón exterior 21,1 cm → ventanal balcón 209 cm (hoja fija junto al cabecero, abatible hacia dentro junto a pared opuesta) + rodapié blanco 1 × 8 cm.'],
+        ['Cajas Eléctricas Existentes', 'Caja triple izq.: a 148 cm de pared izq. (22,5 ancho, H=70) · Caja triple der.: a 28 cm de pared der. (22,5 ancho, H=70) + RJ45 inferior · Interruptor entrada + caja de registro · Tomas TV opuestas (H=170).']
       ] : [
-        ['Single-Door Open Bridge + Bookshelf', '160 × 60 cm monolithic bridge (1 Blum AVENTOS HK top lift door, zero internal dividers, concealed steel deck) over a recessed 20 cm deep oak bookshelf (y = 161.5–189.5 cm).'],
-        ['Clean M2 & M5 + Flip-Up Hatches', '3 oak-divided drawers + switch-free open oak cubbies with rear flip-up cable hatches + 4 clean adjustable oak shelves in upper cabinets (no interior pull-out trays).'],
-        ['Interactive 3D Controls', 'Click the Bridge to lift it open, switch all 6 Palettes above, toggle Empty Room to check walls, Walk Inside (WASD), or Hold M to measure!']
+        ['Puente en 2 Secciones (110 + 50 cm) + Librería', 'Puente 160 × 60 cm dividido en módulo izq. de 110 cm (elevable AVENTOS HK top) + módulo der. de 50 cm (puerta abatible independiente), sobre librería retranqueada (F=20) con el único LED 2700K del armario.'],
+        ['M1b Puerta Completa + Mesitas M2/M5', 'M1b con 1 puerta larga de suelo a techo y 3 cajones interiores detrás. M2 y M5 con 3 cajones exteriores, cubículos en L con tapa ocultacables (sin interruptores ni LEDs) y 4 baldas regulables.'],
+        ['Controles 3D Interactivos', 'Haz clic en cada puerta, cajón interior, barra abatible o tapa de cables; cambia entre las 6 paletas, activa Habitación vacía, camina con WASD o mantén M para medir.']
       ];
       document.getElementById('info-strip').innerHTML = cards.map(c => `
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
@@ -1180,17 +1180,21 @@
       }
     }
 
-    function drawDrawer(id, label, x, y, zFront, w, h, boxDepth, dir = 1, hasGrid = false) {
-      // dir = +1 pulls toward +Z (wardrobe drawers); dir = -1 pulls toward -Z (wife's vanity drawers!)
+    function drawDrawer(id, label, x, y, zFront, w, h, boxDepth, dir = 1, hasGrid = false, isInterior = false, clickable = true) {
+      // dir = +1 pulls toward +Z (wardrobe drawers); dir = -1 pulls toward -Z (vanity drawers)
       const a = getAnim(id);
       const pull = a * Math.min(boxDepth * 0.65, 28) * dir;
       const g = 0.25;
-      const col = hoverTint(P().doorPutty, id);
+      const col = hoverTint(isInterior ? BASE_COL.oak : P().doorPutty, id);
       const frontZ = dir > 0 ? (zFront + pull) : (zFront + pull - 1.8);
-      drawBox(x + g, y + g, frontZ, w - 2*g, h - 2*g, 1.8, col);
-      // Horizontal pull handle
+      drawBox(x + g, y + g, frontZ, w - 2*g, h - 2*g, 1.8, col, isInterior ? 2 : 0);
+      // Horizontal pull handle (subtle top finger recess on interior oak drawers!)
       const hZ = dir > 0 ? (frontZ + 1.8) : (frontZ - 1.8);
-      drawBox(x + w/2 - 5.5, y + h/2 - 1, hZ, 11, 2.2, 1.8, P().handle);
+      if (isInterior) {
+        drawBox(x + w/2 - 6, y + h - 3.6, hZ - 0.1, 12, 1.8, 0.8, P().woodDark);
+      } else {
+        drawBox(x + w/2 - 5.5, y + h/2 - 1, hZ, 11, 2.2, 1.8, P().handle);
+      }
 
       if (Math.abs(pull) > 0.5) {
         const bx = x + 2, bw = w - 4, bd = boxDepth - 3;
@@ -1198,7 +1202,6 @@
         drawBox(bx, y + 1.5, bz, bw, 1.5, bd, BASE_COL.oak, 2);
         drawBox(bx, y + 1.5, bz, 1.4, h - 4, bd, BASE_COL.oak, 2);
         drawBox(bx + bw - 1.4, y + 1.5, bz, 1.4, h - 4, bd, BASE_COL.oak, 2);
-        // Optional 6 mm oak grid dividers for underwear & socks!
         if (hasGrid) {
           const gridH = h - 5.5;
           for (let gx = 1; gx <= 3; gx++) {
@@ -1213,7 +1216,9 @@
           drawBox(bx + 2.8 + i * cw, y + 3.2, cz, cw - 2.2, h - 7, 13, cols[i % cols.length]);
         }
       }
-      regHit(id, label, 'drawer', x, y, Math.min(zFront, frontZ) - 1, w, h, Math.abs(pull) + 5);
+      if (clickable) {
+        regHit(id, label, 'drawer', x, y, Math.min(zFront, frontZ) - 1, w, h, Math.abs(pull) + 5);
+      }
     }
 
     // Clickable Pull-Out Oak Tray (Bandeja extraíble) inside M2 & M5 upper cabinets!
@@ -1307,8 +1312,8 @@
         const dMat = M4.mul(M4.mul(piv, M4.rotY(dRad)), M4.scale(81*S, 204*S, 4*S));
         drawBox(0,0,0,0,0,0, hoverTint(BASE_COL.whiteDoor, 'room_entry'), 0, 0, dMat);
         // Click hitbox for bedroom door
-        if (da > 0.5) regHit('room_entry', 'Bedroom Entry Door', 'room', 8, 0, 115, 16, 204, 82);
-        else regHit('room_entry', 'Bedroom Entry Door', 'room', 12, 0, 194, 81, 204, 8);
+        if (da > 0.5) regHit('room_entry', 'Puerta de entrada', 'room', 8, 0, 115, 16, 204, 82);
+        else regHit('room_entry', 'Puerta de entrada', 'room', 12, 0, 194, 81, 204, 8);
         drawBox(105, 0, 196.3, 9, H, 65.7, BASE_COL.wall);
         // Existing physical room light switch on the short jog wall (Shelly 1PM fallback!) + flush caja de registro above it
         drawBox(113.8, 108, 210, 0.8, 8.2, 8.2, BASE_COL.outlet);
@@ -1349,8 +1354,8 @@
       drawLeafPart(-5, 0, -88, 5, 8, 88, fCol);
       drawLeafPart(-5, 210, -88, 5, 6, 88, fCol);
       drawLeafPart(-8, 102, -84, 3, 12, 2.5, BASE_COL.chrome);
-      if (ba > 0.45) regHit('room_balcony', 'Inward Balcony Door', 'room', 372, 0, 232, 88, 216, 20);
-      else regHit('room_balcony', 'Inward Balcony Door', 'room', 452, 0, 160, 12, 216, 88);
+      if (ba > 0.45) regHit('room_balcony', 'Puerta de balcón', 'room', 372, 0, 232, 88, 216, 20);
+      else regHit('room_balcony', 'Puerta de balcón', 'room', 452, 0, 160, 12, 216, 88);
 
       // IKEA ENHET Laundry Cart (hidden in Empty Room Verification mode!)
       if (!state.emptyRoom) {
@@ -1390,38 +1395,28 @@
         const vx = 114.2, vz = 224, vw = 84, vd = 37.5, vTop = 76;
         const tw = 32, td = 22, tz = 261.5 - td; // 32 × 22 cm floor-to-ceiling corner wood column!
 
-        // 1. Floor-to-ceiling vertical wood corner column (x = 114.2..146.2, z = 239.5..261.5, y = 0..249.5)
-        drawBox(vx, 0, 259.5, tw, H, 2.0, BASE_COL.oak, 2);                // rear vertical wood panel
-        drawBox(vx, 0, tz, 2.2, H, td, BASE_COL.oak, 2);                   // left vertical wood cheek against jog wall
-        drawBox(vx, H - 2.2, tz, tw, 2.2, td, BASE_COL.oak, 2);            // ceiling cap
-        drawBox(vx + 3, H - 2.6, tz + 4, tw - 6, 0.7, 1.4, BASE_COL.led, 0, 1); // top warm LED strip
+        // 1. Floor-to-ceiling vertical wood corner column (sin LEDs extra!)
+        drawBox(vx, 0, 259.5, tw, H, 2.0, BASE_COL.oak, 2);
+        drawBox(vx, 0, tz, 2.2, H, td, BASE_COL.oak, 2);
+        drawBox(vx, H - 2.2, tz, tw, 2.2, td, BASE_COL.oak, 2);
 
-        // 2. Corner shelves + 2 asymmetrical extended cantilevered shelves (just like your photo!)
-        // Lower small corner shelf at y = 108 cm (32 cm wide)
+        // 2. Corner shelves + 2 extended shelves
         drawBox(vx, 108, tz, tw, 2.2, td, BASE_COL.oak, 2);
-        drawBox(vx + 3, 107.6, tz + 4, tw - 6, 0.6, 1.2, BASE_COL.led, 0, 1);
-        // Extended Shelf 1 at y = 148 cm (84 cm wide extending right across above mirror!)
         drawBox(vx, 148, tz, vw, 2.4, td, BASE_COL.oak, 2);
-        drawBox(vx + 3, 147.6, tz + 4, tw - 6, 0.6, 1.2, BASE_COL.led, 0, 1);
-        // Extended Shelf 2 at y = 178 cm (84 cm wide!)
         drawBox(vx, 178, tz, vw, 2.4, td, BASE_COL.oak, 2);
-        drawBox(vx + 3, 177.6, tz + 4, tw - 6, 0.6, 1.2, BASE_COL.led, 0, 1);
-        // Top Corner Shelf at y = 212 cm (32 cm wide — ROUTER RESTS CLEANLY HERE!)
         drawBox(vx, 212, tz, tw, 2.2, td, BASE_COL.oak, 2);
-        drawBox(vx + 3, 211.6, tz + 4, tw - 6, 0.6, 1.2, BASE_COL.led, 0, 1);
 
-        // Sleek white Wi-Fi router resting neatly on the top corner shelf (y = 214.2 cm, clear of 183 cm head height!)
+        // Router on top shelf
         drawBox(vx + 5, 214.2, tz + 6, 20, 14, 7.5, [0.95, 0.95, 0.96, 1]);
-        drawBox(vx + 9, 224.5, tz + 5.7, 1.2, 1.2, 0.5, [0.20, 0.82, 0.45, 1], 0, 1); // subtle green status LED
+        drawBox(vx + 9, 224.5, tz + 5.7, 1.2, 1.2, 0.5, [0.20, 0.82, 0.45, 1], 0, 1);
 
-        // 3. Floating Wood Vanity Desk (84 × 37.5 cm at y = 76 cm, right leg to floor, open knee space below!)
-        drawBox(vx + vw - 2.6, 0, vz, 2.6, vTop, vd, BASE_COL.oak, 2);     // clean right floor leg panel
-        drawBox(vx, vTop - 2.6, vz, vw, 2.6, vd, BASE_COL.oak, 2);         // smooth desktop slab
-        // Under-desk drawer apron box (y = 60..73.4) with 2 CLICKABLE side-by-side wood drawers!
+        // 3. Floating Wood Vanity Desk
+        drawBox(vx + vw - 2.6, 0, vz, 2.6, vTop, vd, BASE_COL.oak, 2);
+        drawBox(vx, vTop - 2.6, vz, vw, 2.6, vd, BASE_COL.oak, 2);
         drawBox(vx + 2.2, 60, vz + 2, vw - 4.8, 1.8, vd - 2, BASE_COL.oak, 2);
         drawBox(vx + 2.2, 60, 259.5, vw - 4.8, 14, 2.0, BASE_COL.oak, 2);
-        drawDrawer('van_d1', 'Vanity Left Jewelry/Earring Drawer', vx + 2.4, 61.5, vz + 2.0, 39.2, 11.8, 30, -1, true);
-        drawDrawer('van_d2', 'Vanity Right Beauty Drawer',         vx + 41.8, 61.5, vz + 2.0, 39.2, 11.8, 30, -1, false);
+        drawDrawer('van_d1', 'Cajón izq. tocador (joyero)', vx + 2.4, 61.5, vz + 2.0, 39.2, 11.8, 30, -1, true);
+        drawDrawer('van_d2', 'Cajón der. tocador',           vx + 41.8, 61.5, vz + 2.0, 39.2, 11.8, 30, -1, false);
 
         // 4. Compact tabletop earring mirror + curated perfume/skincare styling!
         // Standing wood-framed mirror on right side of desk (36 × 42 cm, cleanly below the 148 cm shelf!)
@@ -1490,75 +1485,66 @@
       drawBox(436, 0, 0, 2, 249.5, upperD, P().doorEdge);
       if (isRecessed) drawBox(436, 0, 0, 2, 52, baseD, P().doorEdge);
 
-      // M1a (2..114, W=112, H=235, D=60) — WingLine L + Pull-Down Upper Rail (Barra Abatible) + Auto Interior LED!
+      // M1a (2..114, W=112, H=235, D=60) — WingLine L + Barra Abatible (sin LED interior!)
       drawBox(2, 0, 0, 112, 8, 56, P().doorEdge);
       drawCarcass(2, 8, 0, 112, 227, 58.2);
       drawBox(4, 217, 1.2, 108, 2, 56, BASE_COL.oak, 2);
       drawBox(10, 219, 14, 44, 13, 36, BASE_COL.boxCream);
       drawBox(62, 219, 14, 44, 13, 36, BASE_COL.boxCream);
-      // Automatic door-sensor interior LED strips along front inner edges (turns ON when M1a is open or cutaway!)
       const m1aOpen = state.cutawayDoors || (state.m1aBifold ? getAnim('m1a_bifold') > 0.15 : (getAnim('m1a_L') > 0.15 || getAnim('m1a_R') > 0.15));
-      if (m1aOpen) {
-        drawBox(4.1, 14, 53.5, 1.0, 202, 1.2, BASE_COL.led, 0, 1);
-        drawBox(110.9, 14, 53.5, 1.0, 202, 1.2, BASE_COL.led, 0, 1);
-      }
-      // Pull-Down Upper Hanging Rail (Barra abatible — click wand/rail when M1a is open to swing down to chest height!)
+      // Barra abatible superior
       const liftA = getAnim('m1a_lift');
-      const liftAng = liftA * 72 * Math.PI / 180; // pivots forward & down 72° around (y=130, z=30)!
+      const liftAng = liftA * 72 * Math.PI / 180;
       const armLen = 78;
-      const railY = 130 + armLen * Math.cos(liftAng); // 208 cm up -> ~154 cm down at chest level!
-      const railZ = 30  + armLen * Math.sin(liftAng); // 30 cm inside -> ~104 cm forward!
-      // Side pivot housings + chrome swing arms + central pull-down wand
+      const railY = 130 + armLen * Math.cos(liftAng);
+      const railZ = 30  + armLen * Math.sin(liftAng);
       drawBox(4.2, 126, 26, 2.2, 12, 8, BASE_COL.chrome);
       drawBox(109.6, 126, 26, 2.2, 12, 8, BASE_COL.chrome);
       drawBox(4.8, Math.min(130, railY), Math.min(30, railZ), 1.4, Math.max(Math.abs(railY - 130), 2), Math.max(Math.abs(railZ - 30), 2), BASE_COL.chrome);
       drawBox(109.8, Math.min(130, railY), Math.min(30, railZ), 1.4, Math.max(Math.abs(railY - 130), 2), Math.max(Math.abs(railZ - 30), 2), BASE_COL.chrome);
-      drawBox(57.2, railY - 62, railZ - 1, 1.6, 62, 1.6, hoverTint(BASE_COL.chrome, 'm1a_lift')); // center pull wand!
-      drawBox(54, railY - 64, railZ - 1.5, 8, 2.4, 2.6, hoverTint(P().handle, 'm1a_lift'));      // wand handle!
+      drawBox(57.2, railY - 62, railZ - 1, 1.6, 62, 1.6, hoverTint(BASE_COL.chrome, 'm1a_lift'));
+      drawBox(54, railY - 64, railZ - 1.5, 8, 2.4, 2.6, hoverTint(P().handle, 'm1a_lift'));
       drawHangingRow(6, 104, railY, railZ, 78, 14, [BASE_COL.shirt1, BASE_COL.shirt2, BASE_COL.jacket, BASE_COL.shirt2]);
       if (m1aOpen) {
-        regHit('m1a_lift', 'M1a Pull-Down Rail (Barra Abatible)', 'drawer', 10, railY - 66, railZ - 10, 96, 70, 22);
+        regHit('m1a_lift', 'Barra abatible superior M1a', 'drawer', 10, railY - 66, railZ - 10, 96, 70, 22);
       }
-      // Lower fixed hanging rail (y = 104 cm)
+      // Barra inferior fija (y = 104 cm)
       drawHangingRow(5, 106, 104, 30, 78, 14, [BASE_COL.shirt2, BASE_COL.shirt1, BASE_COL.pants, BASE_COL.pants]);
       if (state.m1aBifold) {
-        drawRightBifoldDoor('m1a_bifold', 'M1a WingLine L Bi-Fold', 2, 8, 58.2, 112, 227, 1.8);
+        drawRightBifoldDoor('m1a_bifold', 'Puerta plegable M1a (WingLine L)', 2, 8, 58.2, 112, 227, 1.8);
       } else {
-        drawHingedDoor('m1a_L', 'M1a Left Door', 2, 8, 58.2, 56, 227, 1.8, 'left', 90, 'right');
-        drawHingedDoor('m1a_R', 'M1a Right Door', 58, 8, 58.2, 56, 227, 1.8, 'right', 95, 'left');
+        drawHingedDoor('m1a_L', 'Puerta izq. M1a', 2, 8, 58.2, 56, 227, 1.8, 'left', 90, 'right');
+        drawHingedDoor('m1a_R', 'Puerta der. M1a', 58, 8, 58.2, 56, 227, 1.8, 'right', 95, 'left');
       }
 
-      // M1b (114..166, W=52, H=249.5, D=60) — 3 × 15.5 cm Drawers (8→54.5) + Tall Dresses + Auto Interior LED!
+      // M1b (114..166, W=52, H=249.5, D=60) — UNA sola puerta larga (8→249.5) + 3 cajones INTERIORES detrás + vestidos (sin LED!)
       drawBox(114, 0, 0, 52, 8, 56, P().doorEdge);
       drawCarcass(114, 8, 0, 52, 241.5, 58.2);
-      drawBox(116, 54.5, 1.2, 48, 2, 56, BASE_COL.oak, 2);
+      drawBox(116, 54.5, 1.2, 48, 2, 54, BASE_COL.oak, 2);
       drawBox(116, 206, 1.2, 48, 2, 56, BASE_COL.oak, 2);
-      const m1bOpen = state.cutawayDoors || getAnim('m1b_door') > 0.15;
-      if (m1bOpen) {
-        drawBox(116.1, 60, 53.5, 1.0, 144, 1.2, BASE_COL.led, 0, 1);
-      }
-      drawDrawer('m1b_d1', 'M1b Bottom Drawer', 114, 8, 58.2, 52, 15.5, 50, 1, false);
-      drawDrawer('m1b_d2', 'M1b Middle Drawer', 114, 23.5, 58.2, 52, 15.5, 50, 1, false);
-      drawDrawer('m1b_d3', 'M1b Top Drawer',    114, 39, 58.2, 52, 15.5, 50, 1, true);
+      // Regleta/suplemento lateral derecho para que los 3 cajones interiores libren las bisagras de la puerta!
+      drawBox(161.2, 10, 1.2, 2.8, 44.5, 53.5, BASE_COL.oak, 2);
+      const m1bOpen = state.cutawayDoors || getAnim('m1b_door') > 0.35;
+      drawDrawer('m1b_d1', 'M1b Cajón interior inferior', 116.4, 10.2, 53.5, 44.6, 14.5, 48, 1, false, true, m1bOpen);
+      drawDrawer('m1b_d2', 'M1b Cajón interior medio',    116.4, 24.9, 53.5, 44.6, 14.5, 48, 1, false, true, m1bOpen);
+      drawDrawer('m1b_d3', 'M1b Cajón interior superior', 116.4, 39.6, 53.5, 44.6, 14.5, 48, 1, true,  true, m1bOpen);
       drawHangingRow(117, 46, 198, 30, 130, 6, [BASE_COL.dress1, BASE_COL.dress2, BASE_COL.dress3]);
       drawBox(120, 208, 14, 18, 20, 36, BASE_COL.basket);
       drawBox(142, 208, 14, 18, 20, 36, BASE_COL.basket);
-      drawHingedDoor('m1b_door', 'M1b Dress Door', 114, 54.5, 58.2, 52, 195, 1.8, 'right', 95, 'left');
+      drawHingedDoor('m1b_door', 'Puerta completa M1b (vestidos + cajones int.)', 114, 8, 58.2, 52, 241.5, 1.8, 'right', 95, 'left');
 
-      // M2 & M5 Stacked Bedside Columns (3 × 15.5 cm Drawers + Detailed IKEA SKOTAT Flip-Up Oak Cable Hatch + Pull-Out Oak Trays!)
+      // M2 & M5 Columnas Mesita (3 cajones + cubículo en L SIN LED + tapa ocultacables + 4 baldas)
       const drawStackedCol = (prefix, x, hingeSide) => {
         const isLeftCol = (hingeSide === 'left');
         drawBox(x, 0, 0, 55, 8, baseD - 4, P().doorEdge);
-        // Carcass sides, back, bottom & FRONT top rail (leaves rear z=1.8..15.8 TRUE HOLLOW for the 13.5 cm deep SKOTAT tray!)
         drawBox(x, 8, 0, 55, 46.5, 1.2, BASE_COL.oak, 2);
         drawBox(x, 8, 0, 55, 2, baseD - 1.8, BASE_COL.oak, 2);
         drawBox(x, 8, 0, 2, 46.5, baseD - 1.8, BASE_COL.oak, 2);
         drawBox(x + 53, 8, 0, 2, 46.5, baseD - 1.8, BASE_COL.oak, 2);
         drawBox(x + 2, 52.5, 16, 51, 2, baseD - 17.8, BASE_COL.oak, 2);
-        // 3 × 15.5 cm external drawers: d1/d2 = full 44 cm depth; d3 (top) = shortened 32 cm depth to clear the 14 cm SKOTAT tray!
-        drawDrawer(`${prefix}_d1`, `${prefix.toUpperCase()} Bottom Drawer (Socks · Oak Grid)`, x, 8,    baseD - 1.8, 55, 15.5, baseD - 6, 1, true);
-        drawDrawer(`${prefix}_d2`, `${prefix.toUpperCase()} Middle Drawer (Underwear · Oak Grid)`, x, 23.5, baseD - 1.8, 55, 15.5, baseD - 6, 1, true);
-        drawDrawer(`${prefix}_d3`, `${prefix.toUpperCase()} Top Nightstand Drawer (32 cm Deep)`, x, 39,   baseD - 1.8, 55, 15.5, 32, 1, false);
+        drawDrawer(`${prefix}_d1`, `${prefix.toUpperCase()} Cajón inferior (cuadrícula roble)`, x, 8,    baseD - 1.8, 55, 15.5, baseD - 6, 1, true);
+        drawDrawer(`${prefix}_d2`, `${prefix.toUpperCase()} Cajón medio (cuadrícula roble)`,    x, 23.5, baseD - 1.8, 55, 15.5, baseD - 6, 1, true);
+        drawDrawer(`${prefix}_d3`, `${prefix.toUpperCase()} Cajón superior mesita (32 cm)`,     x, 39,   baseD - 1.8, 55, 15.5, 32, 1, false);
 
         // Warm oak nightstand countertop (y = 54.5..56.7) around the 40 × 14 cm recessed IKEA SKOTAT cable bay!
         const lampX = x + (isLeftCol ? 11 : 35);
@@ -1664,7 +1650,7 @@
         drawBox(0,0,0,0,0,0, lidCol, 2, 0, lidT(0, 0, 0, lidW, 2.0, lidD - notchD));                      // main rear slab
         drawBox(0,0,0,0,0,0, lidCol, 2, 0, lidT(0, 0, lidD - notchD, sideW, 2.0, notchD));                // front-left lip
         drawBox(0,0,0,0,0,0, lidCol, 2, 0, lidT(sideW + notchW, 0, lidD - notchD, sideW, 2.0, notchD));   // front-right lip
-        regHit(hId, `${prefix.toUpperCase()} Oak SKOTAT Flip-Up Hatch`, 'drawer', tx, 54, tz, tw, ha > 0.3 ? 15 : 4, td);
+        regHit(hId, `${prefix.toUpperCase()} Tapa ocultacables abatible`, 'drawer', tx, 54, tz, tw, ha > 0.3 ? 15 : 4, td);
 
         // ZERO wall switches on oak back wall! Instead: neat exact-scale IKEA BILRESA smart remote (4.0 × 7.0 × 1.9 cm) on the oak nightstand!
         const bilX = x + (isLeftCol ? 42 : 8.5), bilZ = baseD - 14;
@@ -1681,13 +1667,12 @@
           drawBox(x + 52.5, 56.7, 0, 2.5, 47.3, baseD, BASE_COL.oak, 2);
           drawBox(x, 56.7, 0, 2.5, 47.3, 10, BASE_COL.oak, 2);
         }
-        // Pretty ceramic-base & pleated-linen shade bedside lamp!
+        // Lámpara de mesita (SIN LED en techo del cubículo — solo queda el LED sobre la cama!)
         drawBox(lampX, 56.8, lampZ, 9, 12, 9, [0.87, 0.82, 0.76, 1]);
         drawBox(lampX + 3.5, 68.8, lampZ + 3.5, 2, 3, 2, [0.76, 0.64, 0.36, 1]);
         drawBox(lampX - 2.5, 71.5, lampZ - 2.5, 14, 12, 14, [0.97, 0.94, 0.87, 1]);
-        drawBox(x + 6, 103.2, upperD - 14, 43, 0.8, 1.5, BASE_COL.led, 0, 1);
 
-        // Upper cabinet (104..249.5, D=upperD): 4 clean adjustable warm-oak shelves (no pull-out trays!)
+        // Cuerpo superior (104..249.5): 4 baldas regulables limpias
         drawCarcass(x, 104, 0, 55, 145.5, upperD - 1.8);
         [132, 160, 188, 218].forEach(sy => drawBox(x + 2, sy, 1.2, 51, 2, upperD - 3.5, BASE_COL.oak, 2));
         drawFoldedStacks(x + 2, 51, 106, 1.2, upperD - 3.5, 2);
@@ -1695,7 +1680,7 @@
         drawFoldedStacks(x + 2, 51, 162, 1.2, upperD - 3.5, 2);
         drawBox(x + 10, 190, 6, 35, 18, upperD - 12, BASE_COL.boxCream);
         drawBox(x + 12, 220, 8, 31, 16, upperD - 16, BASE_COL.basket);
-        drawHingedDoor(`${prefix}_upper`, `${prefix.toUpperCase()} Upper Cabinet Door`, x, 104, upperD - 1.8, 55, 145.5, 1.8, hingeSide, 95, null);
+        drawHingedDoor(`${prefix}_upper`, `${prefix.toUpperCase()} Puerta superior (4 baldas)`, x, 104, upperD - 1.8, 55, 145.5, 1.8, hingeSide, 95, null);
       };
       drawStackedCol('m2', 166, 'left');
       drawStackedCol('m5', 381, 'right');
@@ -1743,20 +1728,25 @@
         bxCur += bw + 0.35;
       });
 
-      // 2. Completely Open Single-Box Bridge (160 × 60 × 38 cm, y = 189.5..249.5 cm) — ZERO horizontal or vertical dividers!
-      drawCarcass(221, 189.5, 0, 160, 60.0, bridgeD - 1.8, 3.2); // reinforced 32–38 mm steel-core bottom/top deck!
+      // 2. Puente dividido en 2 secciones: 110 cm (izq., elevable AVENTOS HK top) + 50 cm (der., puerta abatible derecha)!
+      drawCarcass(221, 189.5, 0, 160, 60.0, bridgeD - 1.8, 2.5);
+      // Separador vertical estructural en x = 331 cm (110 cm + 50 cm — gran rigidez sobre pladur!)
+      drawBox(330, 192, 1.2, 2.0, 55.0, bridgeD - 3.5, BASE_COL.oak, 2);
 
-      // Unobstructed 154 × 53.6 cm interior: bulky duvets, stacked pillows, long storage bags & baskets!
+      // Contenido sección 110 cm (x = 224..329): edredones, almohadas y cajas largas
       drawBox(228, 193, 5, 48, 26, 28, BASE_COL.linen);
       drawBox(228, 220, 6, 44, 18, 26, BASE_COL.boxCream);
-      drawBox(282, 193, 5, 44, 14, 27, [0.98, 0.98, 0.97, 1]);
-      drawBox(282, 208, 5, 44, 14, 27, [0.98, 0.98, 0.97, 1]);
-      drawBox(282, 223, 6, 42, 16, 25, BASE_COL.linen);
-      drawBox(332, 193, 5, 40, 24, 26, BASE_COL.basket);
-      drawBox(334, 218, 6, 36, 18, 25, BASE_COL.boxCream);
+      drawBox(281, 193, 5, 44, 14, 27, [0.98, 0.98, 0.97, 1]);
+      drawBox(281, 208, 5, 44, 14, 27, [0.98, 0.98, 0.97, 1]);
+      drawBox(281, 223, 6, 42, 16, 25, BASE_COL.linen);
 
-      // Single Monolithic 160 × 60 cm Blum AVENTOS HK top Stay-Lift Door (75° opening-angle limiter clears ceiling cleanly!)
-      drawAventosHKDoor('br_single', 'Bridge Single Lift Door (160 × 60 cm AVENTOS HK top)', 221, 189.5, bridgeD - 1.8, 160, 60.0, 1.8, 75);
+      // Contenido sección 50 cm (x = 333..378): cestas y cajas de temporada
+      drawBox(335, 193, 5, 40, 24, 26, BASE_COL.basket);
+      drawBox(337, 218, 6, 36, 18, 25, BASE_COL.boxCream);
+
+      // 2 puertas independientes: 110 × 60 cm elevable (AVENTOS HK top, tope 75°) + 50 × 60 cm abatible derecha!
+      drawAventosHKDoor('br_110', 'Puente izq. 110 cm (elevable AVENTOS HK top)', 221, 189.5, bridgeD - 1.8, 110, 60.0, 1.8, 75);
+      drawHingedDoor('br_50', 'Puente der. 50 cm (puerta abatible)', 331, 189.5, bridgeD - 1.8, 50, 60.0, 1.8, 'right', 95, null);
     }
 
     function drawOption2() {
@@ -2040,7 +2030,7 @@
           state.openMap[hit.id] = next;
           if (hit.type === 'door') state.cutawayDoors = false;
           syncButtons();
-          showToast(`${next ? 'Opened' : 'Closed'}: ${hit.label}`);
+          showToast(`${next ? 'Abierto' : 'Cerrado'}: ${hit.label}`);
         }
       }
     });
