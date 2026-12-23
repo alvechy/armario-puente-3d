@@ -165,7 +165,7 @@
     </div>
 
     <!-- 3D Viewport with Clean Floating Glass Docks -->
-    <div class="relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shadow-sm">
+    <div class="relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shadow-sm min-h-[575px]">
       <canvas id="glcanvas" class="w-full" style="height: 575px;"></canvas>
       <!-- 3D Projected Clickable Labels Layer -->
       <div id="labels-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
@@ -209,53 +209,53 @@
       <!-- Click Feedback Toast (Top-Center) -->
       <div id="action-toast" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-14 left-3 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 text-white border border-white/15 shadow-md z-30"></div>
 
-      <!-- BOTTOM-CENTER FLOATING ACTION DOCK (Doors, Drawers, Hatches, Room Doors, Measure, Labels, Ceiling) -->
-      <div class="glass-dock absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-1.5 px-2 py-1.5 rounded-2xl border border-[var(--border)] shadow-lg text-xs max-w-[96%]">
+      <!-- BOTTOM-CENTER FLOATING ACTION DOCK (Single crisp row on desktop, neat wrap on mobile) -->
+      <div class="glass-dock absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-wrap md:flex-nowrap items-center justify-center gap-1 px-1.5 py-1.5 rounded-2xl border border-[var(--border)] shadow-lg text-xs max-w-[97%] whitespace-nowrap">
         <!-- Doors 3-way segmented control -->
         <div class="inline-flex rounded-xl bg-[var(--background)]/80 p-0.5 border border-[var(--border)]" title="Estado de puertas del armario">
           <button id="btn-door-closed" onclick="setAllDoors('closed')" class="dock-btn px-2 py-1 rounded-lg font-medium">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18"/></svg>
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18"/></svg>
             <span class="hidden md:inline">Cerradas</span>
           </button>
           <button id="btn-door-swing" onclick="setAllDoors('swing')" class="dock-btn px-2 py-1 rounded-lg font-medium">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg>
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg>
             <span class="hidden md:inline">Abiertas</span>
           </button>
           <button id="btn-door-cutaway" onclick="setAllDoors('cutaway')" class="dock-btn px-2 py-1 rounded-lg font-medium">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
             <span class="hidden md:inline">Interior</span>
           </button>
         </div>
 
-        <span class="hidden sm:inline-block w-px h-5 bg-[var(--border)]"></span>
+        <span class="hidden md:inline-block w-px h-5 bg-[var(--border)] mx-0.5"></span>
 
         <!-- Interactive elements toggles -->
-        <button id="btn-drawers" onclick="toggleAllDrawers()" title="Abrir o cerrar cajones" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 7h4M10 12.5h4M10 17.5h4"/></svg>
+        <button id="btn-drawers" onclick="toggleAllDrawers()" title="Abrir o cerrar cajones" class="dock-btn px-2 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 7h4M10 12.5h4M10 17.5h4"/></svg>
           <span>Cajones</span>
         </button>
-        <button id="btn-hatches" onclick="toggleAllHatches()" title="Abrir o cerrar tapas ocultacables" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
-          <span class="hidden sm:inline">Tapas cables</span>
+        <button id="btn-hatches" onclick="toggleAllHatches()" title="Abrir o cerrar tapas ocultacables" class="dock-btn px-2 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+          <span class="hidden sm:inline">Cables</span>
         </button>
-        <button id="btn-roomdoors" onclick="toggleAllRoomDoors()" title="Abrir o cerrar puerta de entrada y balcón" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14"/><path d="M2 20h20"/><path d="M14 12v.01"/></svg>
-          <span class="hidden lg:inline">Puertas hab.</span>
+        <button id="btn-roomdoors" onclick="toggleAllRoomDoors()" title="Abrir o cerrar puerta de entrada y balcón" class="dock-btn px-2 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14"/><path d="M2 20h20"/><path d="M14 12v.01"/></svg>
+          <span class="hidden lg:inline">Habitación</span>
         </button>
 
-        <span class="hidden sm:inline-block w-px h-5 bg-[var(--border)]"></span>
+        <span class="hidden md:inline-block w-px h-5 bg-[var(--border)] mx-0.5"></span>
 
         <!-- Overlay / View toggles -->
-        <button id="btn-measure" onclick="toggleMeasureLock()" title="Mostrar medidas en cm (o mantén tecla M)" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg>
+        <button id="btn-measure" onclick="toggleMeasureLock()" title="Mostrar medidas en cm (o mantén tecla M)" class="dock-btn px-2 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg>
           <span>Cotas</span>
         </button>
-        <button id="btn-labels" onclick="toggleLabels()" title="Mostrar etiquetas flotantes de módulos" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+        <button id="btn-labels" onclick="toggleLabels()" title="Mostrar etiquetas flotantes de módulos" class="dock-btn px-2 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
           <span class="hidden sm:inline">Etiquetas</span>
         </button>
-        <button id="btn-ceil" onclick="toggleCeiling()" title="Ocultar o mostrar el techo" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+        <button id="btn-ceil" onclick="toggleCeiling()" title="Ocultar o mostrar el techo" class="dock-btn px-2 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
           <span class="hidden sm:inline">Techo</span>
         </button>
       </div>
