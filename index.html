@@ -29,11 +29,53 @@
     canvas { touch-action: none; cursor: grab; display: block; }
     canvas:active { cursor: grabbing; }
     canvas.hover-interactive { cursor: pointer; }
-    .seg-btn { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+    .seg-btn { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
     .seg-btn.active {
       background-color: var(--primary);
       color: var(--primary-foreground);
       border-color: var(--primary);
+    }
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .dock-btn.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .switch-track {
+      width: 38px;
+      height: 22px;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--muted-foreground) 32%, transparent);
+      position: relative;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch-track.on {
+      background: #d97706;
+    }
+    .switch-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .switch-track.on .switch-knob {
+      transform: translateX(16px);
+    }
+    .glass-dock {
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
     .hl-pill { transition: all 0.15s ease; }
     .hl-pill.active {
@@ -95,99 +137,131 @@
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div class="max-w-7xl mx-auto p-3 sm:p-5 space-y-3">
+  <div class="max-w-7xl mx-auto p-3 sm:p-4 space-y-3">
 
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[var(--border)]">
+    <!-- Clean Studio Header + Primary Mode Segmented Switch -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-[var(--border)]">
       <div>
-        <div class="text-xs font-medium uppercase tracking-wider text-[var(--primary)]">
-          Visor 3D Interactivo WebGL · Haz clic en cualquier puerta/cajón · Mantén <kbd class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">M</kbd> para medir
-        </div>
-        <h1 class="text-lg sm:text-xl font-semibold tracking-tight mt-0.5">
-          Habitación 1 — Armario Puente a Medida (Pared 438 cm)
+        <h1 class="text-base sm:text-lg font-semibold tracking-tight leading-tight flex items-center gap-2">
+          <svg class="w-5 h-5 text-[var(--primary)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M9 12h6"/></svg>
+          Habitación 1 — Armario Puente a Medida (438 cm)
         </h1>
-      </div>
-      <div class="flex flex-wrap gap-1.5 text-xs text-[var(--muted-foreground)]">
-        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">WASD / Flechas: Caminar</span>
-        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">Arrastrar: Girar · Rueda: Zoom</span>
-        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">Clic: Abrir · Mantener M: Medir</span>
-      </div>
-    </div>
-
-    <!-- Controls Toolbar (6 Curated Palettes + Finalized Design Controls) -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-      <!-- Row 1: 6 Color & Wood Palette Swatch Cards -->
-      <div class="space-y-1.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-medium text-[var(--muted-foreground)]">Paleta de colores y madera (6 opciones orientativas sobre el suelo de roble):</span>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden">
-              <button id="btn-door-closed" class="seg-btn px-2.5 py-1 font-medium" onclick="setAllDoors('closed')">Cerrar todo</button>
-              <button id="btn-door-swing" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setAllDoors('swing')">Abrir todo</button>
-              <button id="btn-door-cutaway" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setAllDoors('cutaway')">Sin puertas</button>
-            </div>
-            <button id="btn-drawers" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllDrawers()">Cajones</button>
-            <button id="btn-hatches" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllHatches()">Tapas cables</button>
-            <button id="btn-roomdoors" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleAllRoomDoors()">Puertas hab.</button>
-            <button id="btn-downlights" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleDownlights()">Focos techo (5): SÍ</button>
-            <button id="btn-bedled" class="seg-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium" onclick="toggleBedLed()">LED armario: SÍ</button>
-          </div>
-        </div>
-        <div id="palette-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 text-xs"></div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Haz clic en puertas, cajones, tapas o teclas de luz · Arrastra para girar · Mantén <kbd class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px]">M</kbd> para medir
+        </p>
       </div>
 
-      <!-- Row 2: Navigation + Camera Presets + Overlays (Measure [M], Labels, Ceiling) -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="font-medium text-[var(--muted-foreground)] mr-0.5">Cámara:</span>
-          <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden mr-1">
-            <button id="btn-nav-orbit" class="seg-btn px-2.5 py-1 font-medium" onclick="setNavMode('orbit')">Orbitar</button>
-            <button id="btn-nav-walk" class="seg-btn px-2.5 py-1 font-medium border-l border-[var(--border)]" onclick="setNavMode('walk')">Caminar (WASD)</button>
-          </div>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('front')">Frontal</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('leftSoffit')">Espejo izq.</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('rightCorner')">Der. y ENHET</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('dollhouse')">Planta</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition font-medium text-[var(--primary)]" onclick="goCam('hatchDetail')">Detalle tapa cables</button>
-          <button class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition" onclick="goCam('bedView')">Cama</button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btn-empty-room" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)] font-semibold" onclick="toggleEmptyRoom()">
-            Habitación vacía (Cotas)
-          </button>
-          <button id="btn-measure" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)] font-medium" onclick="toggleMeasureLock()">
-            Medir [Mantener M]: NO
-          </button>
-          <button id="btn-labels" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)] font-medium" onclick="toggleLabels()">
-            Etiquetas: NO
-          </button>
-          <button id="btn-ceil" class="seg-btn px-2.5 py-1 rounded-md border border-[var(--border)]" onclick="toggleCeiling()">
-            Techo: Visible
-          </button>
-        </div>
-      </div>
-
-      <!-- Row 4: Interactive Highlight Bar -->
-      <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border)] text-xs">
-        <span class="font-medium text-[var(--muted-foreground)] mr-0.5">Resaltar:</span>
-        <div id="highlight-bar" class="flex flex-wrap items-center gap-1.5"></div>
+      <!-- Primary Workspace Mode Switch (Diseño vs Habitación Vacía) -->
+      <div class="inline-flex p-0.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-sm self-start sm:self-auto text-xs">
+        <button id="btn-mode-design" onclick="setEmptyRoomMode(false)" class="seg-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></svg>
+          Diseño armario
+        </button>
+        <button id="btn-empty-room" onclick="setEmptyRoomMode(true)" class="seg-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          Habitación vacía (Cotas)
+        </button>
       </div>
     </div>
 
-    <!-- 3D Viewport -->
-    <div class="relative rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)]">
-      <canvas id="glcanvas" class="w-full" style="height: 550px;"></canvas>
+    <!-- 3D Viewport with Clean Floating Glass Docks -->
+    <div class="relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shadow-sm">
+      <canvas id="glcanvas" class="w-full" style="height: 575px;"></canvas>
       <!-- 3D Projected Clickable Labels Layer -->
       <div id="labels-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
-      <!-- 3D Projected Dimension Badges Layer (active when holding M or Measure ON) -->
+      <!-- 3D Projected Dimension Badges Layer -->
       <div id="dims-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
-      <!-- Selected Part Inspector Overlay -->
-      <div id="highlight-card" class="hidden absolute top-3 right-3 max-w-xs sm:max-w-sm rounded-xl p-3 text-xs backdrop-blur-md border border-blue-500/50 bg-[var(--card)]/95 text-[var(--foreground)] shadow-lg space-y-1.5 z-30"></div>
-      <!-- Click Feedback Toast -->
-      <div id="action-toast" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-3 left-3 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 text-white border border-white/20 shadow-md z-30"></div>
-      <!-- Compact On-Screen Walk Pad (visible in Walk Mode for mouse/trackpad users too!) -->
-      <div id="walk-pad" class="hidden absolute bottom-3 right-3 p-2 rounded-xl backdrop-blur-md border border-[var(--border)] bg-[var(--card)]/90 shadow-md z-30 select-none">
+
+      <!-- TOP-LEFT FLOATING CAMERA BAR (Nav Mode + Viewpoint Dropdown + Reset) -->
+      <div class="glass-dock absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl border border-[var(--border)] shadow-md text-xs">
+        <div class="inline-flex rounded-lg bg-[var(--background)]/80 p-0.5 border border-[var(--border)]">
+          <button id="btn-nav-orbit" onclick="setNavMode('orbit')" title="Orbitar con ratón/táctil" class="dock-btn px-2 py-1 rounded-md font-medium">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>
+            <span class="hidden sm:inline">Orbitar</span>
+          </button>
+          <button id="btn-nav-walk" onclick="setNavMode('walk')" title="Caminar dentro (WASD / Flechas)" class="dock-btn px-2 py-1 rounded-md font-medium">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2"/><path d="M10 22l2-7 3 3v4M9 12l3-4 4 2 2-2M7 15l3-3"/></svg>
+            <span class="hidden sm:inline">Caminar</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1 bg-[var(--background)]/80 border border-[var(--border)] rounded-lg px-2 py-1">
+          <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <select id="cam-select" onchange="goCam(this.value)" aria-label="Elegir vista de cámara" class="bg-transparent text-[var(--foreground)] font-medium focus:outline-none cursor-pointer pr-1">
+            <option value="front">Vista: Frontal</option>
+            <option value="leftSoffit">Vista: Espejo izq. y M1a</option>
+            <option value="rightCorner">Vista: Esquina der. y ENHET</option>
+            <option value="bedView">Vista: Zona cama y puente</option>
+            <option value="hatchDetail">Vista: Detalle tapa cables</option>
+            <option value="lightsView">Vista: Interruptor y focos</option>
+            <option value="dollhouse">Vista: Planta (sin techo)</option>
+          </select>
+        </div>
+
+        <button onclick="goCam('front')" title="Restablecer vista frontal (R)" class="p-1.5 rounded-lg bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+
+      <!-- Selected Part Inspector Overlay (Top-Right) -->
+      <div id="highlight-card" class="hidden absolute top-3 right-3 max-w-xs sm:max-w-sm rounded-xl p-3 text-xs glass-dock border border-blue-500/50 text-[var(--foreground)] shadow-lg space-y-1.5 z-30"></div>
+
+      <!-- Click Feedback Toast (Top-Center) -->
+      <div id="action-toast" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-14 left-3 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 text-white border border-white/15 shadow-md z-30"></div>
+
+      <!-- BOTTOM-CENTER FLOATING ACTION DOCK (Doors, Drawers, Hatches, Room Doors, Measure, Labels, Ceiling) -->
+      <div class="glass-dock absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-1.5 px-2 py-1.5 rounded-2xl border border-[var(--border)] shadow-lg text-xs max-w-[96%]">
+        <!-- Doors 3-way segmented control -->
+        <div class="inline-flex rounded-xl bg-[var(--background)]/80 p-0.5 border border-[var(--border)]" title="Estado de puertas del armario">
+          <button id="btn-door-closed" onclick="setAllDoors('closed')" class="dock-btn px-2 py-1 rounded-lg font-medium">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18"/></svg>
+            <span class="hidden md:inline">Cerradas</span>
+          </button>
+          <button id="btn-door-swing" onclick="setAllDoors('swing')" class="dock-btn px-2 py-1 rounded-lg font-medium">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg>
+            <span class="hidden md:inline">Abiertas</span>
+          </button>
+          <button id="btn-door-cutaway" onclick="setAllDoors('cutaway')" class="dock-btn px-2 py-1 rounded-lg font-medium">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span class="hidden md:inline">Interior</span>
+          </button>
+        </div>
+
+        <span class="hidden sm:inline-block w-px h-5 bg-[var(--border)]"></span>
+
+        <!-- Interactive elements toggles -->
+        <button id="btn-drawers" onclick="toggleAllDrawers()" title="Abrir o cerrar cajones" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 7h4M10 12.5h4M10 17.5h4"/></svg>
+          <span>Cajones</span>
+        </button>
+        <button id="btn-hatches" onclick="toggleAllHatches()" title="Abrir o cerrar tapas ocultacables" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+          <span class="hidden sm:inline">Tapas cables</span>
+        </button>
+        <button id="btn-roomdoors" onclick="toggleAllRoomDoors()" title="Abrir o cerrar puerta de entrada y balcón" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14"/><path d="M2 20h20"/><path d="M14 12v.01"/></svg>
+          <span class="hidden lg:inline">Puertas hab.</span>
+        </button>
+
+        <span class="hidden sm:inline-block w-px h-5 bg-[var(--border)]"></span>
+
+        <!-- Overlay / View toggles -->
+        <button id="btn-measure" onclick="toggleMeasureLock()" title="Mostrar medidas en cm (o mantén tecla M)" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg>
+          <span>Cotas</span>
+        </button>
+        <button id="btn-labels" onclick="toggleLabels()" title="Mostrar etiquetas flotantes de módulos" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+          <span class="hidden sm:inline">Etiquetas</span>
+        </button>
+        <button id="btn-ceil" onclick="toggleCeiling()" title="Ocultar o mostrar el techo" class="dock-btn px-2.5 py-1.5 rounded-xl bg-[var(--background)]/80 border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+          <span class="hidden sm:inline">Techo</span>
+        </button>
+      </div>
+
+      <!-- Compact On-Screen Walk Pad (visible in Walk Mode) -->
+      <div id="walk-pad" class="hidden absolute bottom-16 right-3 p-2 rounded-xl glass-dock border border-[var(--border)] shadow-md z-30 select-none">
         <div class="grid grid-cols-3 gap-1 text-xs font-mono">
           <div></div>
           <button onpointerdown="holdKey('w',true)" onpointerup="holdKey('w',false)" onpointerleave="holdKey('w',false)" class="w-8 h-7 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-bold">↑</button>
@@ -198,16 +272,84 @@
         </div>
         <div class="text-[11px] text-center text-[var(--muted-foreground)] mt-1">WASD · Arrastra para mirar</div>
       </div>
-      <!-- Subtle Floating HUD -->
-      <div id="hud-badge" class="pointer-events-none absolute bottom-3 left-3 px-3 py-1.5 rounded-lg text-xs backdrop-blur-md border border-[var(--border)] bg-[var(--card)]/90 text-[var(--foreground)] shadow-sm">
-        Haz clic en cualquier puerta, cajón o tapa · Mantén M para ver medidas
-      </div>
+
       <div id="webgl-error" class="hidden p-6 text-center text-sm text-[var(--error)]">
         WebGL no está disponible en este navegador.
       </div>
     </div>
 
-    <!-- Live Option Notes Strip -->
+    <!-- ORGANIZED 3-PANEL STUDIO CONTROLS BELOW CANVAS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
+
+      <!-- PANEL 1: ILUMINACIÓN (Real Sliding Switches + Quick Scenes) -->
+      <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold flex items-center gap-1.5 text-[var(--foreground)]">
+            <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            Iluminación (Interruptor doble)
+          </span>
+          <div class="inline-flex rounded-lg bg-[var(--background)] p-0.5 border border-[var(--border)] text-[11px]">
+            <button id="btn-scene-day" onclick="setLightScene('day')" class="seg-btn px-2 py-0.5 rounded-md font-medium">Día</button>
+            <button id="btn-scene-evening" onclick="setLightScene('evening')" class="seg-btn px-2 py-0.5 rounded-md font-medium">Lectura</button>
+            <button id="btn-scene-off" onclick="setLightScene('off')" class="seg-btn px-2 py-0.5 rounded-md font-medium">Off</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <button id="btn-downlights" role="switch" aria-checked="true" onclick="toggleDownlights()" class="w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition text-left">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="font-medium truncate">Tecla 1 · Focos de techo (5 LED)</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] truncate">3 pared opuesta + 2 cajón entrada</div>
+              </div>
+            </div>
+            <span id="sw-track-dl" class="switch-track on"><span class="switch-knob"></span></span>
+          </button>
+
+          <button id="btn-bedled" role="switch" aria-checked="true" onclick="toggleBedLed()" class="w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition text-left">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="4" rx="1"/><path d="M6 14l-1 4M12 14v5M18 14l1 4"/></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="font-medium truncate">Tecla 2 · LED armario (2700K)</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] truncate">Tira cálida bajo librería sobre cama</div>
+              </div>
+            </div>
+            <span id="sw-track-bl" class="switch-track on"><span class="switch-knob"></span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PANEL 2: ACABADOS Y MADERA (6 Visual Material Swatch Tiles) -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold flex items-center gap-1.5 text-[var(--foreground)]">
+            <svg class="w-4 h-4 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            Acabados y Madera
+          </span>
+          <span class="text-[11px] text-[var(--muted-foreground)]">Orientativo (suelo de roble fijo)</span>
+        </div>
+        <div id="palette-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+      </div>
+
+      <!-- PANEL 3: INSPECCIONAR MÓDULOS -->
+      <div class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold flex items-center gap-1.5 text-[var(--foreground)]">
+            <svg class="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            Inspeccionar zonas
+          </span>
+          <span class="text-[11px] text-[var(--muted-foreground)]">Enfoca en 3D</span>
+        </div>
+        <div id="highlight-bar" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+    </div>
+
+    <!-- Live Summary Strip -->
     <div id="info-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
 
   </div>
@@ -618,6 +760,7 @@
       vanity:      { yaw: 2.66,  pitch: 0.06, dist: 2.55, target: [1.56, 1.25, 2.38] },
       dollhouse:   { yaw: 0.25,  pitch: 0.92, dist: 5.80, target: [2.30, 0.60, 1.25] },
       hatchDetail: { yaw: -0.34, pitch: 0.62, dist: 0.88, target: [4.08, 0.56, 0.16] },
+      lightsView:  { yaw: 2.35,  pitch: -0.06, dist: 2.65, target: [1.85, 1.75, 1.95] },
       bedView:     { yaw: -0.20, pitch: 0.06, dist: 2.35, target: [3.00, 1.10, 0.40] }
     };
 
@@ -641,25 +784,47 @@
     }
     function holdKey(k, down) { state.keys[k] = down; }
     function goCam(name) {
+      if (!CAM_PRESETS[name]) return;
       if (state.navMode === 'walk') state.navMode = 'orbit';
       state.goalCam = { ...CAM_PRESETS[name], target: [...CAM_PRESETS[name].target] };
       if (name === 'dollhouse') { state.showCeiling = false; }
+      else if (name === 'lightsView') { state.showCeiling = true; }
       if (name === 'hatchDetail') { state.openMap.m5_hatch = 1; }
+      const sel = document.getElementById('cam-select');
+      if (sel && sel.value !== name) sel.value = name;
       syncButtons();
     }
     function setPalette(p) { state.palette = p; syncButtons(); showToast(`Paleta: ${PALETTES[p].name}`); }
     function toggleCeiling() { state.showCeiling = !state.showCeiling; syncButtons(); }
     function toggleLabels() { state.showLabels = !state.showLabels; syncButtons(); }
     function toggleMeasureLock() { state.measureLocked = !state.measureLocked; syncButtons(); }
-    function toggleEmptyRoom() {
-      state.emptyRoom = !state.emptyRoom;
+    function setEmptyRoomMode(isEmpty) {
+      if (state.emptyRoom === isEmpty) return;
+      state.emptyRoom = isEmpty;
       state.highlightId = null;
       buildHighlightUI();
       syncButtons();
       updateInfoStrip();
       showToast(state.emptyRoom
-        ? 'Habitación vacía: Todo el mobiliario oculto · Verifica paredes, cajón A/C, esquinas y enchufes'
-        : 'Diseño de armario restaurado · Compara las 6 paletas');
+        ? 'Habitación vacía: Verifica paredes, cajón A/C, esquinas y enchufes'
+        : 'Diseño de armario restaurado');
+    }
+    function toggleEmptyRoom() { setEmptyRoomMode(!state.emptyRoom); }
+    function setLightScene(scene) {
+      if (scene === 'day') {
+        state.openMap.sw_downlights = 1;
+        state.openMap.sw_bedled = 1;
+        showToast('Escena Día: 5 focos techo + LED armario ENCENDIDOS');
+      } else if (scene === 'evening') {
+        state.openMap.sw_downlights = 0;
+        state.openMap.sw_bedled = 1;
+        showToast('Escena Lectura: Focos apagados · Solo LED cálido sobre cama');
+      } else {
+        state.openMap.sw_downlights = 0;
+        state.openMap.sw_bedled = 0;
+        showToast('Luces apagadas');
+      }
+      syncButtons();
     }
     function toggleAllHatches() {
       const anyOpen = state.openMap.m2_hatch || state.openMap.m5_hatch;
@@ -713,16 +878,16 @@
       const grid = document.getElementById('palette-grid');
       grid.innerHTML = Object.entries(PALETTES).map(([key, p]) => `
         <button id="btn-pal-${key}" onclick="setPalette('${key}')"
-          class="text-left px-2.5 py-1.5 rounded-lg border transition flex flex-col gap-1 bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]">
-          <div class="flex items-center justify-between gap-1.5">
-            <span class="font-semibold truncate">${p.num} · ${p.short}</span>
-            <span class="flex items-center gap-0.5 shrink-0">
-              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[0]}" title="Frentes"></span>
-              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[1]}" title="Madera"></span>
-              <span class="w-3 h-3 rounded-full border border-black/20" style="background:${p.swatches[2]}" title="Tiradores"></span>
-            </span>
+          class="text-left p-2 rounded-lg border transition flex flex-col gap-1.5 bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]">
+          <div class="w-full h-3.5 rounded-md overflow-hidden flex border border-black/15">
+            <span class="flex-[2]" style="background:${p.swatches[0]}" title="Frentes"></span>
+            <span class="flex-[1.3]" style="background:${p.swatches[1]}" title="Madera"></span>
+            <span class="w-3" style="background:${p.swatches[2]}" title="Tiradores"></span>
           </div>
-          <span class="text-[11px] text-[var(--muted-foreground)] truncate">${p.sub}</span>
+          <div class="min-w-0">
+            <div class="font-semibold leading-tight truncate">${p.short}</div>
+            <div class="text-[10.5px] text-[var(--muted-foreground)] truncate mt-0.5">${p.sub}</div>
+          </div>
         </button>
       `).join('');
     }
@@ -736,10 +901,17 @@
       document.getElementById('btn-drawers').classList.toggle('active', ALL_DRAWER_IDS.some(id => state.openMap[id]));
       document.getElementById('btn-hatches').classList.toggle('active', !!(state.openMap.m2_hatch || state.openMap.m5_hatch));
       document.getElementById('btn-roomdoors').classList.toggle('active', !!(state.openMap.room_entry || state.openMap.room_balcony));
-      document.getElementById('btn-downlights').classList.toggle('active', !!state.openMap.sw_downlights);
-      document.getElementById('btn-downlights').textContent = state.openMap.sw_downlights ? 'Focos techo (5): SÍ' : 'Focos techo (5): NO';
-      document.getElementById('btn-bedled').classList.toggle('active', !!state.openMap.sw_bedled);
-      document.getElementById('btn-bedled').textContent = state.openMap.sw_bedled ? 'LED armario: SÍ' : 'LED armario: NO';
+
+      const dlOn = !!state.openMap.sw_downlights;
+      const blOn = !!state.openMap.sw_bedled;
+      document.getElementById('btn-downlights').setAttribute('aria-checked', String(dlOn));
+      document.getElementById('sw-track-dl').classList.toggle('on', dlOn);
+      document.getElementById('btn-bedled').setAttribute('aria-checked', String(blOn));
+      document.getElementById('sw-track-bl').classList.toggle('on', blOn);
+
+      document.getElementById('btn-scene-day').classList.toggle('active', dlOn && blOn);
+      document.getElementById('btn-scene-evening').classList.toggle('active', !dlOn && blOn);
+      document.getElementById('btn-scene-off').classList.toggle('active', !dlOn && !blOn);
 
       Object.keys(PALETTES).forEach(key => {
         const el = document.getElementById('btn-pal-' + key);
@@ -750,22 +922,14 @@
       });
 
       const meas = isMeasureActive();
+      document.getElementById('btn-mode-design').classList.toggle('active', !state.emptyRoom);
       document.getElementById('btn-empty-room').classList.toggle('active', state.emptyRoom);
-      document.getElementById('btn-empty-room').textContent = state.emptyRoom ? 'Habitación vacía: SÍ (Ver armario)' : 'Habitación vacía (Cotas)';
       document.getElementById('btn-measure').classList.toggle('active', meas);
-      document.getElementById('btn-measure').textContent = meas ? 'Medir [M]: SÍ' : 'Medir [Mantener M]: NO';
       document.getElementById('btn-labels').classList.toggle('active', state.showLabels);
-      document.getElementById('btn-labels').textContent = state.showLabels ? 'Etiquetas: SÍ' : 'Etiquetas: NO';
       document.getElementById('btn-ceil').classList.toggle('active', !state.showCeiling);
-      document.getElementById('btn-ceil').textContent = state.showCeiling ? 'Techo: Visible' : 'Techo: Oculto';
       document.getElementById('btn-nav-orbit').classList.toggle('active', state.navMode === 'orbit');
       document.getElementById('btn-nav-walk').classList.toggle('active', state.navMode === 'walk');
       document.getElementById('walk-pad').classList.toggle('hidden', state.navMode !== 'walk');
-      document.getElementById('hud-badge').textContent = state.emptyRoom
-        ? 'Verificación de habitación vacía · Sin muebles · Pasa el cursor por paredes/enchufes para ver cotas · Pulsa "Habitación vacía" para volver al armario'
-        : state.navMode === 'walk'
-          ? 'Modo Caminar (altura ojos 168 cm) · WASD/Flechas para moverte · Arrastra para mirar 360° · Mantén M para medir'
-          : 'Diseño actual · Haz clic en cualquier puerta, cajón o tapa · Mantén M para medir';
     }
 
     // =========================================================================
