@@ -861,12 +861,12 @@
           upgrade: 'Haz clic en la tapa trasera de roble para abrir la bandeja ocultacables, o abre la puerta superior.'
         },
         {
-          id: 'BRIDGE', tag: 'Puente', title: 'Puente con 2 Puertas Iguales Abatibles (2 × 80 cm)',
-          dims: '160 × 60 × 38 cm (2 puertas normales de 80 × 60 cm)',
+          id: 'BRIDGE', tag: 'Puente', title: 'Puente: 2 Puertas Iguales (80+80) · Interior 110+50 cm',
+          dims: '160 × 60 × 38 cm · Exterior simétrico 80+80 · Interior 110+50',
           box: [221, 189.5, 0, 160, 60, 38], labelPos: [301, 222, 40],
           cam: { yaw: 0.0, pitch: 0.04, dist: 3.45, target: [3.01, 1.85, 0.45] },
-          desc: 'Puente de 160 × 60 cm con 2 puertas normales abatibles iguales de 80 cm (bisagra izq. y der., cierre amortiguado) y separador central estructural en x = 301 cm (0 kg sobre pladur).',
-          upgrade: 'Haz clic en la puerta izquierda o derecha (80 cm cada una) para abrir cada módulo del puente.'
+          desc: 'Exterior simétrico con 2 puertas normales abatibles iguales de 80 × 60 cm (bisagras en costados exteriores, 3 bisagras por puerta) ocultando un interior asimétrico de 110 cm + 50 cm (separador en x = 331 cm, 0 kg sobre pladur).',
+          upgrade: 'Abre ambas puertas de 80 cm en 3D para ver el hueco largo de 110 cm a la izquierda y el de 50 cm a la derecha.'
         },
         {
           id: 'BOOKSHELF', tag: 'Librería', title: 'Librería Roble Retranqueada + Único LED 2700K',
@@ -932,8 +932,10 @@
         { id: 'd_walk',   p1: [301, 4, 198],    p2: [301, 4, 262],     text: '62 cm paso pies' },
         { id: 'd_vanClr', p1: [156, 8, 60],     p2: [156, 8, 226],     text: '166 cm espacio libre' },
         { id: 'd_vanW',   p1: [116, 86, 226],   p2: [196, 86, 226],    text: '84×38 cm tocador' },
-        { id: 'd_brL',    p1: [221, 189.5, 40], p2: [301, 189.5, 40],  text: '80 × 60 cm puerta izq.' },
-        { id: 'd_brR',    p1: [301, 189.5, 40], p2: [381, 189.5, 40],  text: '80 × 60 cm puerta der.' },
+        { id: 'd_brL',    p1: [221, 189.5, 40], p2: [301, 189.5, 40],  text: '80 cm puerta izq.' },
+        { id: 'd_brR',    p1: [301, 189.5, 40], p2: [381, 189.5, 40],  text: '80 cm puerta der.' },
+        { id: 'd_br110',  p1: [221, 245, 22],   p2: [331, 245, 22],    text: '110 cm interior izq.' },
+        { id: 'd_br50',   p1: [331, 245, 22],   p2: [381, 245, 22],    text: '50 cm interior der.' },
         { id: 'd_shelf',  p1: [221, 161.5, 22], p2: [381, 161.5, 22],  text: '161,5 cm librería (F=20)' },
         { id: 'd_m1a',    p1: [2, 6, 62],       p2: [114, 6, 62],      text: '112 cm M1a' }
       ];
@@ -1012,7 +1014,7 @@
         ['Esquina Balcón y Rodapié', 'Mocheta derecha 53 cm → escalón exterior 21,1 cm → ventanal balcón 209 cm (hoja fija junto al cabecero, abatible hacia dentro junto a pared opuesta) + rodapié blanco 1 × 8 cm.'],
         ['Cajas Eléctricas Existentes', 'Caja triple izq.: a 148 cm de pared izq. (22,5 ancho, H=70) · Caja triple der.: a 28 cm de pared der. (22,5 ancho, H=70) + RJ45 inferior · Interruptor entrada + caja de registro · Tomas TV opuestas (H=170).']
       ] : [
-        ['Puente (2 Puertas Iguales 80+80 cm) + Librería', 'Puente 160 × 60 cm con 2 puertas normales abatibles iguales de 80 cm y separador central (máxima rigidez y coste contenido), sobre librería retranqueada (F=20) con el único LED 2700K del armario.'],
+        ['Puente (Puertas 80+80 · Interior 110+50) + Librería', 'Puente 160 × 60 cm con 2 puertas normales iguales de 80 cm (exterior simétrico) y separación interior de 110 cm + 50 cm, sobre librería retranqueada (F=20) con el único LED 2700K del armario.'],
         ['M1b Puerta Completa + Mesitas M2/M5', 'M1b con 1 puerta larga de suelo a techo y 3 cajones interiores detrás. M2 y M5 con 3 cajones exteriores, cubículos en L con tapa ocultacables (sin interruptores ni LEDs) y 4 baldas regulables.'],
         ['Controles 3D Interactivos', 'Haz clic en cada puerta, cajón interior, barra abatible o tapa de cables; cambia entre las 6 paletas, activa Habitación vacía, camina con WASD o mantén M para medir.']
       ];
@@ -1728,23 +1730,23 @@
         bxCur += bw + 0.35;
       });
 
-      // 2. Puente con 2 puertas normales iguales de 80 × 60 cm (abatible izq. + abatible der.) y separador central!
+      // 2. Puente con 2 puertas normales iguales de 80 × 60 cm (exterior simétrico) + separación interior 110 cm + 50 cm!
       drawCarcass(221, 189.5, 0, 160, 60.0, bridgeD - 1.8, 2.5);
-      // Separador vertical central en x = 301 cm (2 huecos iguales de ~77 cm — gran rigidez sobre pladur!)
-      drawBox(300, 192, 1.2, 2.0, 55.0, bridgeD - 3.5, BASE_COL.oak, 2);
+      // Separador vertical interior en x = 331 cm (110 cm izq. + 50 cm der., retranqueado 1 cm tras las puertas!)
+      drawBox(330, 192, 1.2, 2.0, 55.0, bridgeD - 4.0, BASE_COL.oak, 2);
 
-      // Contenido hueco izquierdo (x = 224..299): edredones y cajas
-      drawBox(228, 193, 5, 44, 26, 28, BASE_COL.linen);
-      drawBox(228, 220, 6, 40, 18, 26, BASE_COL.boxCream);
-      drawBox(275, 193, 5, 22, 24, 26, BASE_COL.basket);
+      // Contenido hueco interior izquierdo de 110 cm (x = 224..329): edredones, almohadas y bolsas largas
+      drawBox(228, 193, 5, 48, 26, 28, BASE_COL.linen);
+      drawBox(228, 220, 6, 44, 18, 26, BASE_COL.boxCream);
+      drawBox(281, 193, 5, 44, 14, 27, [0.98, 0.98, 0.97, 1]);
+      drawBox(281, 208, 5, 44, 14, 27, [0.98, 0.98, 0.97, 1]);
+      drawBox(281, 223, 6, 42, 16, 25, BASE_COL.linen);
 
-      // Contenido hueco derecho (x = 303..378): almohadas, mantas y cestas
-      drawBox(306, 193, 5, 40, 14, 27, [0.98, 0.98, 0.97, 1]);
-      drawBox(306, 208, 5, 40, 14, 27, [0.98, 0.98, 0.97, 1]);
-      drawBox(306, 223, 6, 38, 16, 25, BASE_COL.linen);
-      drawBox(350, 193, 5, 25, 22, 25, BASE_COL.boxCream);
+      // Contenido hueco interior derecho de 50 cm (x = 333..378): cestas y cajas de temporada
+      drawBox(335, 193, 5, 40, 24, 26, BASE_COL.basket);
+      drawBox(337, 218, 6, 36, 18, 25, BASE_COL.boxCream);
 
-      // 2 puertas normales abatibles iguales de 80 × 60 cm (sin tirador, bisagras 110° con freno)
+      // 2 puertas normales abatibles iguales de 80 × 60 cm (bisagras en los costados exteriores — sin conflicto con el separador!)
       drawHingedDoor('br_L', 'Puente — Puerta izquierda (80 × 60 cm)', 221, 189.5, bridgeD - 1.8, 80, 60.0, 1.8, 'left',  95, null);
       drawHingedDoor('br_R', 'Puente — Puerta derecha (80 × 60 cm)',   301, 189.5, bridgeD - 1.8, 80, 60.0, 1.8, 'right', 95, null);
     }
