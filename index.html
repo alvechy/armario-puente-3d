@@ -1043,7 +1043,7 @@
           dims: '55 × 249,5 × 50 cm (x = 166 → 221 cm)',
           box: [166, 0, 0, 55, 249.5, 50], labelPos: [193.5, 130, 52],
           cam: { yaw: 0.12, pitch: 0.12, dist: 2.95, target: [2.05, 1.15, 0.55] },
-          desc: '3 cajones inferiores con separadores de roble + cubículo abierto en L hacia la cama (sin interruptores ni LED interior) con tapa abatible ocultacables + 4 baldas regulables arriba.',
+          desc: '3 cajones inferiores con separadores de roble + cubículo abierto en L hacia la cama (sin interruptores ni LED) con tapa abatible ocultacables + puerta superior con bisagra DERECHA (abre hacia la cama salvando el salto de 10 cm con M1b) y 4 baldas regulables.',
           upgrade: 'Haz clic en la tapa trasera de roble para abrir la bandeja ocultacables, o abre la puerta superior.'
         },
         {
@@ -1742,8 +1742,8 @@
       drawHingedDoor('m1b_door', 'Puerta completa M1b (vestidos + 3 cestas KOMPLEMENT)', 114, 8, 58.2, 52, 241.5, 1.8, 'right', 95, 'left');
 
       // M2 & M5 Columnas Mesita (3 cajones + cubículo en L SIN LED + tapa ocultacables + 4 baldas)
-      const drawStackedCol = (prefix, x, hingeSide) => {
-        const isLeftCol = (hingeSide === 'left');
+      const drawStackedCol = (prefix, x, side, doorHinge = side) => {
+        const isLeftCol = (side === 'left');
         drawBox(x, 0, 0, 55, 8, baseD - 4, P().doorEdge);
         drawBox(x, 8, 0, 55, 46.5, 1.2, BASE_COL.oak, 2);
         drawBox(x, 8, 0, 55, 2, baseD - 1.8, BASE_COL.oak, 2);
@@ -1888,10 +1888,10 @@
         drawFoldedStacks(x + 2, 51, 162, 1.2, upperD - 3.5, 2);
         drawBox(x + 10, 190, 6, 35, 18, upperD - 12, BASE_COL.boxCream);
         drawBox(x + 12, 220, 8, 31, 16, upperD - 16, BASE_COL.basket);
-        drawHingedDoor(`${prefix}_upper`, `${prefix.toUpperCase()} Puerta superior (4 baldas)`, x, 104, upperD - 1.8, 55, 145.5, 1.8, hingeSide, 95, null);
+        drawHingedDoor(`${prefix}_upper`, `${prefix.toUpperCase()} Puerta superior (4 baldas)`, x, 104, upperD - 1.8, 55, 145.5, 1.8, doorHinge, 95, null);
       };
-      drawStackedCol('m2', 166, 'left');
-      drawStackedCol('m5', 381, 'right');
+      drawStackedCol('m2', 166, 'left',  'right'); // M2: cubículo abierto a cama, puerta superior abre a DERECHA (salva salto 10 cm de M1b!)
+      drawStackedCol('m5', 381, 'right', 'right'); // M5: cubículo abierto a cama, puerta superior abre a DERECHA (despeja pasillo de 55 cm!)
 
       // Bed Alcove + Recessed Open Oak Bookshelf (161.5..189.5 cm, 20 cm deep) + Monolithic Single-Door 60 cm Bridge (189.5..249.5 cm)!
       drawBox(221, 0, 0, 160, 8, 1.0, BASE_COL.whiteDoor);
