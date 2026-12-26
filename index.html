@@ -1032,10 +1032,10 @@
         },
         {
           id: 'M1b', tag: 'M1b', title: 'M1b · Puerta Completa (Vestidos + 3 Cestas Rejilla Extraíbles)',
-          dims: '52 × 249,5 × 60 cm · Hueco libre 46,4 cm (compatible KOMPLEMENT 50×58)',
+          dims: '52 × 249,5 × 60 cm · Hueco inferior 46,4 × 58 cm (3× KOMPLEMENT 50×58)',
           box: [114, 0, 0, 52, 249.5, 60], labelPos: [140, 130, 62],
           cam: { yaw: 0.25, pitch: 0.10, dist: 3.15, target: [1.45, 1.25, 0.55] },
-          desc: 'Una sola puerta de altura completa (8 → 249,5 cm, bisagra derecha para salvar el cajón A/C) con 3 cestas de rejilla metálica extraíbles abajo (tipo IKEA KOMPLEMENT 50×58 cm con regleta separadora derecha de 1,8 cm = 46,4 cm exactos; ventiladas y mucho más económicas que cajones de madera), barra alta de vestidos y altillo.',
+          desc: 'Una sola puerta de altura completa (8 → 249,5 cm, bisagra derecha) con 3 cestas de rejilla IKEA KOMPLEMENT 50×58 cm + 3 pares de guías extraíbles KOMPLEMENT (58 cm) a escala exacta (43,6 × 53,6 × 16 cm + 1,4 cm por guía = 46,4 cm libres con regleta derecha de 1,8 cm; balda a h = 68 cm), barra de vestidos (~138 cm caída) y altillo (h = 214 cm).',
           upgrade: 'Abre la puerta de M1b en 3D y haz clic en cualquiera de las 3 cestas metálicas para deslizarlas.'
         },
         {
@@ -1407,22 +1407,30 @@
       }
     }
 
-    // Clickable Pull-Out White Wire Mesh Basket (IKEA KOMPLEMENT 50×58 cm style!)
+    // Clickable Pull-Out White Wire Mesh Basket + Exact IKEA KOMPLEMENT Pull-Out Rails (58 cm, 1.4 cm per side -> 46.4 cm!)
     function drawWireBasket(id, label, x, y, zBack, w, h, depth, clickable = true) {
       const a = getAnim(id);
-      const pull = a * Math.min(depth * 0.62, 30);
+      const pull = a * 35.0; // exact IKEA KOMPLEMENT 35 cm max pull-out!
       const bz = zBack + pull;
       const wireCol = hoverTint([0.95, 0.96, 0.96, 1], id);
-      const railCol = [0.82, 0.84, 0.86, 1];
-      // Side pull-out rails mounted to carcass / hinge spacer
-      drawBox(x - 0.8, y + h - 2.2, zBack, 0.9, 1.6, depth, railCol);
-      drawBox(x + w - 0.1, y + h - 2.2, zBack, 0.9, 1.6, depth, railCol);
-      // Crisp top white steel rim frame + bottom rim frame + corner verticals
-      drawBox(x, y + h - 1.4, bz, w, 1.4, 1.2, wireCol);                     // front top rim
-      drawBox(x, y + h - 1.4, bz + depth - 1.2, w, 1.4, 1.2, wireCol);       // back top rim? wait bz is back, bz+depth is front!
-      drawBox(x, y + h - 1.4, bz, 1.2, 1.4, depth, wireCol);                 // left top rim
-      drawBox(x + w - 1.2, y + h - 1.4, bz, 1.2, 1.4, depth, wireCol);       // right top rim
-      drawBox(x + 0.6, y, bz + 0.6, w - 1.2, 0.9, depth - 1.2, [0.90, 0.91, 0.92, 1]); // mesh floor
+      const railFixed = [0.92, 0.93, 0.94, 1];
+      const railSlide = [0.76, 0.79, 0.82, 1];
+      const railY = y + h - 2.4;
+      // Fixed IKEA KOMPLEMENT 58 cm white steel wall channels mounted to left gable (x-1.4) and right 18 mm spacer (x+w)
+      drawBox(x - 1.4, railY, zBack, 1.3, 2.4, depth + 0.5, railFixed);
+      drawBox(x + w + 0.1, railY, zBack, 1.3, 2.4, depth + 0.5, railFixed);
+      // Inner telescopic steel KOMPLEMENT runner arms extending forward as the basket slides out!
+      drawBox(x - 0.9, railY + 0.5, zBack + pull * 0.55, 0.9, 1.4, depth - 1.0, railSlide);
+      drawBox(x + w,   railY + 0.5, zBack + pull * 0.55, 0.9, 1.4, depth - 1.0, railSlide);
+      // Front roller end-caps on fixed IKEA rails
+      drawBox(x - 1.4, railY + 0.2, zBack + depth - 1.2, 1.4, 2.0, 1.8, [0.82, 0.84, 0.86, 1]);
+      drawBox(x + w,   railY + 0.2, zBack + depth - 1.2, 1.4, 2.0, 1.8, [0.82, 0.84, 0.86, 1]);
+      // Crisp top white steel rim frame + mesh floor + corner verticals
+      drawBox(x, y + h - 1.4, bz, w, 1.4, 1.2, wireCol);
+      drawBox(x, y + h - 1.4, bz + depth - 1.2, w, 1.4, 1.2, wireCol);
+      drawBox(x, y + h - 1.4, bz, 1.2, 1.4, depth, wireCol);
+      drawBox(x + w - 1.2, y + h - 1.4, bz, 1.2, 1.4, depth, wireCol);
+      drawBox(x + 0.6, y, bz + 0.6, w - 1.2, 0.9, depth - 1.2, [0.90, 0.91, 0.92, 1]);
       // Corner vertical struts
       drawBox(x, y, bz, 1.0, h, 1.0, wireCol);
       drawBox(x + w - 1.0, y, bz, 1.0, h, 1.0, wireCol);
@@ -1717,21 +1725,21 @@
         drawHingedDoor('m1a_R', 'Puerta der. M1a', 58, 8, 58.2, 56, 227, 1.8, 'right', 95, 'left');
       }
 
-      // M1b (114..166, W=52, H=249.5, D=60) — UNA sola puerta larga (8→249.5) + 3 cestas rejilla extraíbles tipo IKEA KOMPLEMENT + vestidos!
+      // M1b (114..166, W=52, H=249.5, D=60) — Puerta completa + 3 cestas IKEA KOMPLEMENT 50×58 a escala 1:1 (43,6 × 53,6 × 16 cm) + vestidos!
       drawBox(114, 0, 0, 52, 8, 56, P().doorEdge);
       drawCarcass(114, 8, 0, 52, 241.5, 58.2);
-      drawBox(116, 56.5, 1.2, 48, 2, 56, BASE_COL.oak, 2);
-      drawBox(116, 206,  1.2, 48, 2, 56, BASE_COL.oak, 2);
+      drawBox(116, 68,  1.2, 48, 2, 56, BASE_COL.oak, 2);   // balda separadora a y = 68 cm (58 cm libres para 3×16 cm!)
+      drawBox(116, 214, 1.2, 48, 2, 56, BASE_COL.oak, 2);   // balda altillo a y = 214 cm (~138 cm libres vestidos!)
       // Regleta separadora derecha de 1,8 cm -> deja 46,4 cm libres EXACTOS para IKEA KOMPLEMENT 50×58 cm (salva las bisagras!)
-      drawBox(162.2, 10, 1.2, 1.8, 46.5, 55.5, BASE_COL.oak, 2);
+      drawBox(162.2, 10, 1.2, 1.8, 58.0, 55.5, BASE_COL.oak, 2);
       const m1bOpen = state.cutawayDoors || getAnim('m1b_door') > 0.35;
-      drawWireBasket('m1b_b1', 'M1b Cesta rejilla inferior (KOMPLEMENT)', 116.8, 11.0, 2.0, 44.6, 13.5, 53.5, m1bOpen);
-      drawWireBasket('m1b_b2', 'M1b Cesta rejilla media (KOMPLEMENT)',    116.8, 26.2, 2.0, 44.6, 13.5, 53.5, m1bOpen);
-      drawWireBasket('m1b_b3', 'M1b Cesta rejilla superior (KOMPLEMENT)', 116.8, 41.4, 2.0, 44.6, 13.5, 53.5, m1bOpen);
-      drawHangingRow(117, 46, 198, 30, 130, 6, [BASE_COL.dress1, BASE_COL.dress2, BASE_COL.dress3]);
-      drawBox(120, 208, 14, 18, 20, 36, BASE_COL.basket);
-      drawBox(142, 208, 14, 18, 20, 36, BASE_COL.basket);
-      drawHingedDoor('m1b_door', 'Puerta completa M1b (vestidos + cestas rejilla)', 114, 8, 58.2, 52, 241.5, 1.8, 'right', 95, 'left');
+      drawWireBasket('m1b_b1', 'M1b Cesta inferior KOMPLEMENT (16 cm)', 117.4, 11.5, 2.2, 43.6, 16.0, 53.6, m1bOpen);
+      drawWireBasket('m1b_b2', 'M1b Cesta media KOMPLEMENT (16 cm)',    117.4, 30.5, 2.2, 43.6, 16.0, 53.6, m1bOpen);
+      drawWireBasket('m1b_b3', 'M1b Cesta superior KOMPLEMENT (16 cm)', 117.4, 49.5, 2.2, 43.6, 16.0, 53.6, m1bOpen);
+      drawHangingRow(117, 46, 206, 30, 126, 6, [BASE_COL.dress1, BASE_COL.dress2, BASE_COL.dress3]);
+      drawBox(120, 216, 14, 18, 20, 36, BASE_COL.basket);
+      drawBox(142, 216, 14, 18, 20, 36, BASE_COL.basket);
+      drawHingedDoor('m1b_door', 'Puerta completa M1b (vestidos + 3 cestas KOMPLEMENT)', 114, 8, 58.2, 52, 241.5, 1.8, 'right', 95, 'left');
 
       // M2 & M5 Columnas Mesita (3 cajones + cubículo en L SIN LED + tapa ocultacables + 4 baldas)
       const drawStackedCol = (prefix, x, hingeSide) => {
